@@ -34,3 +34,6 @@ do $$ begin
 exception when others then null; end $$;
 
 select 'TAYYOR' as natija;
+
+-- to'lov turi (naqd / karta / o'tkazma)
+alter table sales add column if not exists pay text default 'naqd';

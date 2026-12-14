@@ -115,7 +115,39 @@ def stats(items, moves):
     return sorted(S.values(), key=lambda s: (not s["low"], str(s["it"].get("name", "")).lower()))
 
 
-def daily(items, moves):
+PT = {"naqd": "Naqd", "karta": "Karta", "otkazma": "O'tkazma"}
+
+
+def lf(it, l):
+    return num(it.get("size")) or 1 if it and it.get("pack") and l.get("eu") == it.get("pack") else 1
+
+
+def kassa(sales, S, day):
+    by = {s["it"]["id"]: s for s in S}
+    r = {"sold": 0.0, "cost": 0.0, "cnt": 0, "debt": 0.0, "coll": 0.0, "pay": {k: 0.0 for k in PT}}
+    for x in sales:
+        if (x.get("date") or "") != day:
+            continue
+        L, paid = x.get("lines") or [], num(x.get("paid"))
+        pt = x.get("pay") if x.get("pay") in PT else "naqd"
+        r["pay"][pt] += paid
+        if not L:
+            r["coll"] += paid
+            continue
+        r["cnt"] += 1
+        r["sold"] += num(x.get("total"))
+        r["debt"] += max(num(x.get("total")) - paid, 0)
+        for l in L:
+            if l.get("cost") is not None:
+                r["cost"] += num(l.get("cost"))
+            else:
+                s = by.get(l.get("item"))
+                r["cost"] += num(l.get("eq")) * lf(s["it"] if s else None, l) * (s["avg"] if s else 0)
+    r["profit"] = r["sold"] - r["cost"]
+    return r
+
+
+def daily(items, moves, sales=()):
     yday = (today() - datetime.timedelta(days=1)).isoformat()
     today_s = today().isoformat()
     S = stats(items, moves)
@@ -149,7 +181,14 @@ def daily(items, moves):
         if p["o"]:
             a.append(f"chiqim −{fmt(p['o'])} {it['unit']}")
         L.append(f"• {it['name']}: " + ", ".join(a))
-    L.append("Kirim summasi: " + som(sin) + (" · Sotuv summasi: " + som(sout) if sout else ""))
+    L.append("Kirim summasi: " + som(sin))
+    k = kassa(sales, S, yday)
+    L += ["", "💰 KECHAGI KASSA:", f"Sotuv: {som(k['sold'])} · {k['cnt']} ta chek", "Sof foyda: " + som(k["profit"]),
+          f"Naqd: {som(k['pay']['naqd'])} · Karta: {som(k['pay']['karta'])} · O'tkazma: {som(k['pay']['otkazma'])}"]
+    if k["debt"] > 0.5:
+        L.append("Qarzga berildi: " + som(k["debt"]))
+    if k["coll"] > 0.5:
+        L.append("Qarzdan undirildi: " + som(k["coll"]))
     L += ["", "📋 QOLDIQLAR:"]
     if not S:
         L.append("Mahsulot hali kiritilmagan")
@@ -189,6 +228,14 @@ if __name__ == "__main__":
         send("✅ Ombor hisobot boti GitHub orqali ulandi. Har kuni ertalab 07:00 da hisobot va kam qolgan mahsulotlar haqida xabar keladi.")
     elif mode in ("daily", "alert"):
         items, moves = fetch_all("items"), fetch_all("moves")
-        (daily if mode == "daily" else alert)(items, moves)
+        if mode == "daily":
+            try:
+                sales = fetch_all("sales")
+            except Exception as e:
+                print("SOTUVLAR O'QILMADI:", e)
+                sales = []
+            daily(items, moves, sales)
+        else:
+            alert(items, moves)
     else:
         print(__doc__)
