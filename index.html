@@ -124,11 +124,28 @@ dialog.pos form{height:100%;display:flex;flex-direction:column;gap:10px}
 .posr{min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:16px;padding:12px}
 .posr h4{margin:0;font-size:16px}
 .cart{flex:1;overflow:auto;display:grid;gap:6px;align-content:start}
-.cl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer}
+.cl{background:var(--card);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.cl.over{outline:2px solid var(--red)}
+.cl .cn{display:flex;align-items:center;gap:6px}
+.cl .cn .nm{flex:1;min-width:0}
+.cl .ed{min-height:34px;min-width:34px;padding:0 8px;font-size:15px}
+.cl .cq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cl .qb{min-height:44px;min-width:44px;padding:0;font-size:24px;font-weight:800;border-radius:12px}
+.cl .qi{width:78px;min-height:44px;text-align:center;font-size:19px;font-weight:800;padding:0 4px}
+.cl .u{color:var(--mut);font-size:13px;font-weight:600}
+
+.cl .warn{color:var(--red);font-weight:700;font-size:12.5px}
+.cl .warn:empty,.cl .disc:empty{display:none}
+.cl .cp{display:flex;align-items:center;gap:8px}
+.cl .cp label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:600;margin:0}
+.cl .pi{width:110px;min-height:40px;font-size:16px;font-weight:700;text-align:right;padding:0 8px}
+.cl .cp .sm{margin-inline-start:auto;font-size:16px;white-space:nowrap}
+.cl .disc{color:var(--g2);font-weight:700;font-size:12.5px}
+.sg .inc{font-weight:800}
 .cl .nm{font-weight:700;font-size:14px}
 .cl small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
 .cl .sm{font-weight:800;white-space:nowrap}
-.cl .x{min-height:32px;min-width:32px;padding:0;color:var(--red)}
+.cl .x{min-height:34px;min-width:34px;padding:0;color:var(--red)}
 .tot .big b{font-size:22px}
 button.big{min-height:54px;font-size:17px}
 .qhead{display:flex;gap:12px;align-items:center}
@@ -137,8 +154,22 @@ input.huge{font-size:24px;font-weight:800;min-height:56px}
 @media(max-width:800px){
   dialog.pos{height:100dvh;width:100vw;border-radius:0}
   .posg{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}
-  .sgrid{grid-template-columns:repeat(3,1fr);gap:8px}
-  .posr{max-height:58dvh}
+  dialog.pos form{display:block;overflow:auto;padding-bottom:0}
+  .posh{position:sticky;top:-1px;z-index:3;background:var(--card);padding-bottom:6px}
+  .posg{display:block}
+  .sgrid{grid-template-columns:1fr 1fr;gap:6px;max-height:38dvh;overflow:auto;margin-top:8px}
+  .sg{flex-direction:row;align-items:center;border-radius:12px}
+  .sg .im{width:50px;height:50px;aspect-ratio:auto;font-size:22px;flex:none;border-radius:10px;margin:5px}
+  .sg .tx{padding:5px 6px 5px 0;font-size:12.5px;min-width:0}
+  .sg .tx small{font-size:11px}
+  .sg .inc{top:-4px;right:-4px;font-size:10.5px;padding:1px 6px}
+  .posr{max-height:none;margin-top:10px;padding:10px}
+  .cart{overflow:visible}
+  .cl .cq{flex-wrap:nowrap}
+  .cl .qi{width:62px}
+  .cl .qb{min-width:42px}
+  .cl .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  #sGo{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 16px rgb(0 0 0/.12)}
 }
 dialog.wide{width:min(760px,calc(100vw - 16px))}
 table.lines{width:100%;border-collapse:collapse;font-size:14px}
@@ -456,7 +487,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <div class="posr">
       <h4>Savatcha <span id="sCount"></span></h4>
       <div id="sCart" class="cart"></div>
-      <p class="hint" id="sEmpty">Savatcha bo'sh. Mahsulotni bosing, miqdorini yozing — narxi o'zi hisoblanadi.</p>
+      <p class="hint" id="sEmpty">Savatcha bo'sh. Mahsulotni bosing — savatchaga 1 ta tushadi. Sonini savatchada − / + yoki raqam yozib o'zgartirasiz.</p>
       <div class="tot">
         <div class="big"><span>Jami</span><b id="sTotal">0 so'm</b></div>
         <div class="paytype" id="sPay" role="group" aria-label="To'lov turi"><button type="button" data-pt="naqd" aria-pressed="true">💵 Naqd</button><button type="button" data-pt="karta" aria-pressed="false">💳 Karta</button><button type="button" data-pt="otkazma" aria-pressed="false">🏦 O'tkazma</button></div>
@@ -473,7 +504,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
       <datalist id="custList"></datalist>
       <p class="hint" id="sOld"></p>
       <p class="err" id="sErr"></p>
-      <button class="p big" type="submit">🧾 Chek chiqarish</button>
+      <button class="p big" type="submit" id="sGo">🧾 Chek chiqarish</button>
     </div>
   </div>
 </form></dialog>
@@ -1016,13 +1047,26 @@ function openSale(preId){
 }
 function saleList(){
   const q=$('sFind').value.trim().toLowerCase();
-  const inCart={};for(const l of saleLines)inCart[l.item]=(inCart[l.item]||0)+1;
+  const inCart={};for(const l of saleLines)inCart[l.item]=(inCart[l.item]||0)+(+l.eq||0);
   const r=stats().filter(s=>!q||s.it.name.toLowerCase().includes(q)||catOf(s.it).toLowerCase().includes(q)).sort((a,b)=>((b.left>0)-(a.left>0))||a.it.name.localeCompare(b.it.name));
   $('sList').innerHTML=r.map(s=>{const im=src(s.it);return `<button type="button" class="sg${s.left>0?'':' zero'}" data-add="${esc(s.it.id)}">
-<span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:esc((s.it.name||'?').slice(0,1).toUpperCase())}${inCart[s.it.id]?'<span class="inc">🛒</span>':''}</span>
+<span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:esc((s.it.name||'?').slice(0,1).toUpperCase())}${inCart[s.it.id]?'<span class="inc">🛒 '+esc(fmt(inCart[s.it.id]))+'</span>':''}</span>
 <span class="tx">${esc(s.it.name)}<b>${+s.it.sell?esc(som(s.it.sell))+' / '+esc(s.it.unit):'<small>narx yo\'q</small>'}</b><small>Qoldi: ${esc(fmt(s.left))} ${esc(s.it.unit)}</small></span></button>`}).join('')||'<p class="hint">Topilmadi.</p>';
 }
 let qItem=null,qIdx=-1;
+function leftOf(id){const s=stats().find(x=>x.it.id===id);return s?s.left:0}
+function usedOf(id,skip){return saleLines.reduce((a,l,i)=>a+(l.item===id&&i!==skip?(+l.eq||0)*lf(l):0),0)}
+function addQuick(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  if(!(+it.sell>0)){addLine(id);return}
+  const free=leftOf(id)-usedOf(id,-1);
+  if(free<=1e-9){toast(it.name+': omborda qolmagan',true);return}
+  const step=Math.min(1,free);
+  const j=saleLines.findIndex(l=>l.item===id&&l.eu===it.unit);
+  if(j>=0)saleLines[j].eq=Math.round(((+saleLines[j].eq||0)+step)*1000)/1000;
+  else saleLines.push({item:id,eq:step,eu:it.unit,ep:+it.sell});
+  drawLines();saleList();toast('🛒 '+it.name+' — savatchada');
+}
 function addLine(id,idx){
   const it=items.find(i=>i.id===id);if(!it)return;
   qItem=it;qIdx=idx??-1;const l=qIdx>=0?saleLines[qIdx]:null;
@@ -1055,32 +1099,55 @@ $('fQty').addEventListener('submit',e=>{e.preventDefault();
   $('dQty').close();drawLines();saleList();
 });
 $('qDel').addEventListener('click',()=>{if(qIdx>=0)saleLines.splice(qIdx,1);$('dQty').close();drawLines();saleList()});
+function discTxt(l){const it=items.find(x=>x.id===l.item);if(!it||!(+it.sell>0))return '';const base=+it.sell*lf(l),d=(base-(+l.ep||0))*(+l.eq||0);return d>0.5?'Chegirma: '+som(d)+' (asl narx '+fmt(base)+')':''}
+function lineWarn(i){const l=saleLines[i];if(!l)return '';const left=leftOf(l.item),need=(+l.eq||0)*lf(l)+usedOf(l.item,i);const it=items.find(x=>x.id===l.item)||{};return need>left+1e-9?'Omborda faqat '+fmt(left)+' '+(it.unit||'')+' bor':''}
 function drawLines(){
   $('sEmpty').hidden=saleLines.length>0;
   $('sCount').textContent=saleLines.length?'('+saleLines.length+')':'';
-  $('sCart').innerHTML=saleLines.map((l,i)=>{const it=items.find(x=>x.id===l.item)||{name:'?'};
-    return `<div class="cl" data-ed="${i}"><div><span class="nm">${i+1}. ${esc(it.name)}</span><small>${esc(fmt(l.eq))} ${esc(l.eu)} × ${esc(som(l.ep))}</small></div><span class="sm">${esc(som((+l.eq)*(+l.ep)))}</span><button type="button" class="x" data-rm="${i}" aria-label="Olib tashlash">✕</button></div>`}).join('');
+  $('sCart').innerHTML=saleLines.map((l,i)=>{const it=items.find(x=>x.id===l.item)||{name:'?'};const w=lineWarn(i);
+    return `<div class="cl${w?' over':''}" data-i="${i}"><div class="cn"><span class="nm">${i+1}. ${esc(it.name)}</span><button type="button" class="ed" data-ed="${i}" aria-label="Narx yoki birlikni o'zgartirish">✎</button><button type="button" class="x" data-rm="${i}" aria-label="Olib tashlash">✕</button></div>
+<div class="cq"><button type="button" class="qb" data-dec="${i}" aria-label="Kamaytirish">−</button><input class="qi" data-q="${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.eq)}" aria-label="Miqdori"><button type="button" class="qb" data-inc="${i}" aria-label="Ko'paytirish">+</button><span class="u">${esc(l.eu)}</span></div>
+<div class="cp"><label>Narxi<input class="pi" data-p="${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.ep)}" aria-label="1 ${esc(l.eu)} narxi"></label><b class="sm" id="ls${i}">${esc(som((+l.eq)*(+l.ep)))}</b></div>
+<small class="disc" id="ld${i}">${esc(discTxt(l))}</small>
+<small class="warn" id="lw${i}">${esc(w)}</small></div>`}).join('');
   saleTotals();
 }
 function saleTotals(){
   const t=saleLines.reduce((a,l)=>a+(+l.eq||0)*(+l.ep||0),0);
   if(!paidTouched)$('sPaid').value=t?Math.round(t):'';
   const p=+$('sPaid').value||0,d=Math.max(Math.round(t)-p,0);
-  $('sTotal').textContent=som(t);$('sDebt').textContent=som(d);$('sDebtRow').hidden=!(d>0.5);
+  $('sTotal').textContent=som(t);$('sGo').textContent=t?'🧾 Chek chiqarish · '+som(t):'🧾 Chek chiqarish';$('sDebt').textContent=som(d);$('sDebtRow').hidden=!(d>0.5);
   if(d>0.5)$('sMore').open=true;
   const has=$('sCust').value.trim()||$('sPhone').value.trim(),old=has?debtOf(custKey($('sCust').value,$('sPhone').value)):0;
   $('sOld').textContent=old>0.5?'⚠ Bu xaridorning eski qarzi: '+som(old):'';
   return t;
 }
 $('sFind').addEventListener('input',saleList);
-$('sFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sList').querySelector('[data-add]');if(b)addLine(b.dataset.add)}});
-$('sList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addLine(b.dataset.add)});
-$('sCart').addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(x){saleLines.splice(+x.dataset.rm,1);drawLines();saleList();return}
-  const r=e.target.closest('[data-ed]');if(r){const l=saleLines[+r.dataset.ed];addLine(l.item,+r.dataset.ed)}});
+$('sFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sList').querySelector('[data-add]');if(b){addQuick(b.dataset.add);$('sFind').value='';saleList()}}});
+$('sList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addQuick(b.dataset.add)});
+$('sCart').addEventListener('click',e=>{
+  const x=e.target.closest('[data-rm]');if(x){saleLines.splice(+x.dataset.rm,1);drawLines();saleList();return}
+  const r=e.target.closest('[data-ed]');if(r){const l=saleLines[+r.dataset.ed];addLine(l.item,+r.dataset.ed);return}
+  const inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
+  if(inc||dec){const i=+(inc||dec).dataset[inc?'inc':'dec'],l=saleLines[i];if(!l)return;
+    let q=(+l.eq||0)+(inc?1:-1);
+    if(inc){const free=(leftOf(l.item)-usedOf(l.item,i))/lf(l);if(q>free+1e-9){q=Math.max(+l.eq||0,Math.floor(free*1000)/1000);toast('Omborda boshqa qolmagan',true)}}
+    if(q<=0){saleLines.splice(i,1)}else l.eq=Math.round(q*1000)/1000;
+    drawLines();saleList()}});
+$('sCart').addEventListener('input',e=>{const q=e.target.closest('[data-q]');if(!q)return;const i=+q.dataset.q,l=saleLines[i];if(!l)return;
+  l.eq=Math.max(+q.value||0,0);$('ls'+i).textContent=som((+l.eq)*(+l.ep));$('ld'+i).textContent=discTxt(l);
+  const w=lineWarn(i);$('lw'+i).textContent=w;q.closest('.cl').classList.toggle('over',!!w);saleTotals()});
+$('sCart').addEventListener('input',e=>{const p=e.target.closest('[data-p]');if(!p)return;const i=+p.dataset.p,l=saleLines[i];if(!l)return;
+  l.ep=Math.max(+p.value||0,0);$('ls'+i).textContent=som((+l.eq)*(+l.ep));$('ld'+i).textContent=discTxt(l);saleTotals()});
+$('sCart').addEventListener('change',e=>{if(e.target.closest('[data-q]')){saleLines=saleLines.filter(l=>+l.eq>0);drawLines();saleList()}});
+$('sCart').addEventListener('focusin',e=>{const q=e.target.closest('[data-q],[data-p]');if(q)setTimeout(()=>q.select(),0)});
 $('sPaid').addEventListener('input',()=>{paidTouched=true;saleTotals()});
 $('sCust').addEventListener('change',()=>{const n=$('sCust').value.trim().toLowerCase();const x=sales.slice().sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')).find(x=>(x.customer||'').toLowerCase()===n);if(x&&!$('sPhone').value)$('sPhone').value=x.phone||'';saleTotals()});
 $('sPhone').addEventListener('input',saleTotals);
 $('bSale').addEventListener('click',()=>openSale());
+const saleCloseOk=()=>!saleLines.length||confirm('Savatchadagi '+saleLines.length+' ta mahsulot o\'chib ketadi. Sotuvni yopaymi?');
+$('dSale').addEventListener('cancel',e=>{if(!saleCloseOk())e.preventDefault()});
+$('dSale').querySelector('.posh [data-close]').addEventListener('click',e=>{if(!saleCloseOk()){e.preventDefault();e.stopImmediatePropagation()}},true);
 $('fSale').addEventListener('submit',async e=>{
   e.preventDefault();$('sErr').textContent='';
   const L=saleLines.filter(l=>+l.eq>0);
