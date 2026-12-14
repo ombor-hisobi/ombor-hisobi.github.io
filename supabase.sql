@@ -54,6 +54,10 @@ create policy "xodimlar moves" on public.moves
   for all to authenticated using (true) with check (true);
 -- bot_state uchun siyosat yo'q: unga faqat maxfiy (service_role) kalit kira oladi.
 
+grant select, insert, update, delete on public.items, public.moves to authenticated;
+revoke all on public.items, public.moves, public.bot_state from anon;
+grant all on public.items, public.moves, public.bot_state to service_role;
+
 -- Jonli yangilanish (bir xodim kiritsa, boshqasida darhol ko'rinadi)
 do $$ begin
   alter publication supabase_realtime add table public.items;
