@@ -90,7 +90,13 @@ label input,label select,label textarea{min-height:44px;padding:8px 12px;border:
 .nm{display:flex;gap:12px;align-items:center}
 .ph{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--soft);flex:none;display:grid;place-items:center;color:var(--g2);font-weight:800;font-size:18px}
 .pick{display:flex;gap:12px;align-items:center}
-.pick .ph{width:84px;height:84px}
+.pick .ph{width:92px;height:92px;font-size:34px}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;flex:1 1 140px}
+.fbtn:hover{border-color:var(--g2)}
+.stock{border:1.5px dashed var(--line);border-radius:14px;padding:8px 12px 4px;margin:0;display:grid;gap:8px}
+.stock legend{font-weight:700;font-size:14px;padding:0 6px}
+.pnew{width:100%;min-height:52px;border-radius:12px;font-weight:700}
 .pick input[type=file]{font-size:14px;max-width:100%}
 .rep{background:var(--soft);border-radius:14px;padding:16px;white-space:pre-wrap;font:14px/1.5 Manrope,system-ui,sans-serif;margin:0 0 12px;max-height:360px;overflow:auto}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#229ed9;color:#fff;font-weight:700;text-decoration:none}
@@ -185,7 +191,14 @@ body.out header,body.out main,body.out #alert{display:none!important}
   <h3 id="dItemT">Yangi mahsulot</h3>
   <label id="iTplL">Tayyor shablondan tanlash<select id="iTpl"></select></label>
   <p class="hint" id="iTplH">Shablonni tanlasangiz, nom, kategoriya va o'lchovlar o'zi to'ldiriladi. Keyin istalganini o'zgartirishingiz mumkin.</p>
-  <div class="pick"><div class="ph" id="iPrev">?</div><label>Rasmi<input id="iPhoto" type="file" accept="image/*"></label></div>
+  <div class="pick">
+    <div class="ph" id="iPrev">📷</div>
+    <div class="pbtns">
+      <label class="fbtn">📷 Suratga olish<input id="iCam" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="fbtn">🖼 Galereyadan<input id="iPhoto" type="file" accept="image/*" hidden></label>
+      <button type="button" class="s" id="iPhotoDel" hidden>Rasmni olib tashlash</button>
+    </div>
+  </div>
   <p class="hint" id="iPhotoMsg"></p>
   <label>Nomi<input id="iName" required maxlength="80" placeholder="masalan: Sement M400"></label>
   <label>Kategoriya<select id="iCat" required></select></label>
@@ -198,6 +211,13 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <label id="iSizeL">1 qadoqda nechta<input id="iSize" type="number" min="0" step="any" placeholder="masalan: 300"></label>
   </div>
   <p class="hint" id="iPackH">Masalan: g'isht «dona», qadoq «paddon», 1 paddon = 300 dona. Keyin kirim-chiqimni donada ham, paddonda ham kiritish mumkin.</p>
+  <fieldset id="iStock" class="stock"><legend>Hozir omborga qancha keldi? (ixtiyoriy)</legend>
+    <div class="row2">
+      <label id="iQtyL">Miqdori<input id="iQty" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label id="iPriceL">Narxi, so'm<input id="iPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+    </div>
+    <p class="hint" id="iStockH">Yozsangiz, mahsulot qo'shilishi bilan kirim ham yoziladi — alohida «Kirim» qilish shart emas.</p>
+  </fieldset>
   <p class="hint">Qoldiq minimal miqdorga teng yoki undan kam bo'lsa, sahifa ogohlantiradi.</p>
   <p class="err" id="iErr"></p>
   <div class="acts"><button class="p" type="submit">Saqlash</button><button type="button" data-close>Bekor qilish</button><button type="button" id="iDel" hidden style="margin-inline-start:auto;color:var(--red)">O'chirish</button></div>
@@ -338,7 +358,7 @@ const catList=()=>{const s=new Set(CATS);for(const i of items)s.add(catOf(i));re
 const src=it=>it.photo?SUPABASE_URL+'/storage/v1/object/public/photos/'+encodeURIComponent(it.photo):(typeof it.thumb==='string'&&it.thumb.startsWith('data:image/')?it.thumb:'');
 const ph=it=>{const s=src(it);return s?`<img class="ph" src="${esc(s)}" alt="">`:`<div class="ph">${esc((it.name||'?').slice(0,1).toUpperCase())}</div>`};
 const packs=(it,q)=>it.pack&&+it.size>0?' ('+fmt(q/it.size)+' '+it.pack+')':'';
-function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('rasm')),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Rasmni o\'qib bo\'lmadi'))};im.src=u})}
+function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('rasmni siqib bo\'lmadi')),'image/jpeg',q)}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('bu rasm formatini o\'qib bo\'lmadi (HEIC bo\'lishi mumkin). «Suratga olish» tugmasidan foydalaning yoki JPG rasm tanlang'))};im.src=u})}
 const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 
 // ---------- storage: Supabase ----------
@@ -504,7 +524,7 @@ $('iTpl').addEventListener('change',()=>{
   $('iCat').value=t[1];fillUnitSel(t[2],t[3]);$('iSize').value=t[4]||'';$('iMin').value=t[5];packHint();
 });
 ['iUnit','iPack','iSize'].forEach(id=>$(id).addEventListener('input',packHint));
-function openItem(id){
+function openItem(id,preName){
   editId=id||null;const it=items.find(i=>i.id===id);
   $('dItemT').textContent=it?'Mahsulotni tahrirlash':'Yangi mahsulot';
   $('iTplL').hidden=$('iTplH').hidden=!!it;$('iTpl').value='';
@@ -513,10 +533,18 @@ function openItem(id){
   $('iCat').value=it?catOf(it):($('cF').value||CATS[0]);
   fillUnitSel(it?it.unit:'dona',it?(it.pack||''):'');
   $('iSize').value=it&&it.size?it.size:'';packHint();
-  photoFile=null;photoGone=false;$('iPhoto').value='';$('iPhotoMsg').textContent='';
-  $('iPrev').outerHTML=(it&&src(it)?`<img class="ph" id="iPrev" src="${esc(src(it))}" alt="">`:'<div class="ph" id="iPrev">?</div>');
+  $('iStock').hidden=!!it;$('iQty').value='';$('iPrice').value='';
+  if(!it&&preName){
+    $('iName').value=preName;
+    const k=TPL.findIndex(t=>t[0].toLowerCase().includes(preName.toLowerCase()));
+    if(k>=0){$('iTpl').value=k;$('iTpl').dispatchEvent(new Event('change'))}
+  }
+  stockHint();
+  photoFile=null;photoGone=false;$('iPhoto').value='';$('iCam').value='';$('iPhotoMsg').textContent='Rasm ixtiyoriy — keyin ham «Tahrir» orqali qo\'shish mumkin.';
+  $('iPrev').outerHTML=(it&&src(it)?`<img class="ph" id="iPrev" src="${esc(src(it))}" alt="">`:'<div class="ph" id="iPrev">📷</div>');
+  $('iPhotoDel').hidden=!(it&&src(it));
   $('iDel').hidden=!it;$('iErr').textContent='';
-  $('dItem').showModal();$('iName').focus();
+  $('dItem').showModal();if(!preName)$('iName').focus();else $('iQty').focus();
 }
 function setType(t){
   mType=t;$('mIn').setAttribute('aria-pressed',t==='in');$('mOut').setAttribute('aria-pressed',t==='out');
@@ -533,12 +561,14 @@ function pickList(){
   let r=stats().filter(s=>!q||s.it.name.toLowerCase().includes(q)||catOf(s.it).toLowerCase().includes(q));
   if(mType==='out')r.sort((a,b)=>(b.left>0)-(a.left>0));
   $('mList').innerHTML=r.slice(0,8).map(s=>`<button type="button" class="pi${s.left>0?'':' zero'}" data-pick="${esc(s.it.id)}">${ph(s.it)}<span>${esc(s.it.name)}<small>Qoldiq: ${esc(fmt(s.left))} ${esc(s.it.unit)}${esc(packs(s.it,s.left))}</small></span></button>`).join('')
-    ||'<p class="hint">Topilmadi. Avval «Yangi mahsulot» orqali qo\'shing.</p>';
+    ||(q?'':'<p class="hint">Hali mahsulot yo\'q.</p>');
+  if(q&&!r.some(x=>x.it.name.toLowerCase()===q))$('mList').insertAdjacentHTML('beforeend',`<button type="button" class="pnew" data-new="1">+ «${esc($('mFind').value.trim())}» — yangi mahsulot qo'shish</button>`);
 }
 function choose(id){
   const s=stats().find(x=>x.it.id===id);
   $('mItem').value=s?id:'';
   $('mPick').hidden=!!s;$('mSel').hidden=!s;
+  [$('fMove').querySelector('.qrow'),$('mPriceL'),$('mMore'),$('mSum')].forEach(el=>el.hidden=!s);
   $('mSel').innerHTML=s?`${ph(s.it)}<div class="name" style="flex:1">${esc(s.it.name)}<small>Omborda: ${esc(fmt(s.left))} ${esc(s.it.unit)}${esc(packs(s.it,s.left))}</small></div><button type="button" class="s" data-repick>Boshqa</button>`:'';
   fillUnits();lastPrice();
   setTimeout(()=>(s?$('mQty'):$('mFind')).focus(),0);
@@ -589,17 +619,29 @@ $('fItem').addEventListener('submit',async e=>{
   if(pack&&pack===unit){$('iErr').textContent='Qadoq birligi asosiy birlikdan farq qilsin';return}
   const old=items.find(i=>i.id===editId);
   const data={name,unit,min:+$('iMin').value||0,cat:$('iCat').value.trim(),pack:pack&&size>0?pack:'',size:pack&&size>0?size:0,photo:old?.photo||'',thumb:old?.thumb||'',created:old?.created||new Date().toISOString()};
+  const iq=old?0:(+$('iQty').value||0),ip=+$('iPrice').value||0;
+  if(iq>0&&!(ip>0)){$('iErr').textContent='Kelgan miqdorning narxini kiriting (yoki miqdorni bo\'sh qoldiring)';$('iPrice').focus();return}
   const btn=e.submitter;if(btn)btn.disabled=true;
+  const id=editId||uid();
   try{
+    if(photoGone){data.photo='';data.thumb=''}
+    $('iErr').textContent='Saqlanmoqda…';
+    await save('items',id,data);
+    if(iq>0)await save('moves',uid(),{item:id,type:'in',qty:iq,price:ip,eq:iq,eu:unit,ep:ip,date:today(),note:'',ts:new Date().toISOString()});
+    if(photoGone&&old?.photo)db.storage.from('photos').remove([old.photo]);
+    let warn='';
     if(photoFile){
       $('iErr').textContent='Rasm yuklanmoqda…';
-      const path=uid()+'.jpg';
-      const {error}=await db.storage.from('photos').upload(path,await shrink(photoFile,1000,.85),{contentType:'image/jpeg'});
-      if(error)throw error;
-      if(old?.photo)db.storage.from('photos').remove([old.photo]);
-      data.photo=path;data.thumb='';
-    }else if(photoGone){data.photo='';data.thumb=''}
-    await save('items',editId||uid(),data);$('dItem').close();toast(old?'Saqlandi':'Mahsulot qo\'shildi')
+      try{
+        const path=uid()+'.jpg';
+        const {error}=await db.storage.from('photos').upload(path,photoFile,{contentType:'image/jpeg',upsert:true});
+        if(error)throw error;
+        await save('items',id,{...data,photo:path,thumb:''});
+        if(old?.photo)db.storage.from('photos').remove([old.photo]);
+      }catch(err){warn=' — lekin rasm yuklanmadi: '+(err.message||err)}
+    }
+    $('iErr').textContent='';$('dItem').close();
+    toast((old?'Saqlandi':'Mahsulot qo\'shildi'+(iq>0?' · omborda: '+fmt(iq)+' '+unit:''))+warn,!!warn);
   }catch(err){$('iErr').textContent='Saqlab bo\'lmadi: '+(err.message||err)}
   finally{if(btn)btn.disabled=false}
 });
@@ -617,7 +659,7 @@ $('mOut').addEventListener('click',()=>setType('out'));
 ['mQty','mPrice'].forEach(id=>$(id).addEventListener('input',upMove));
 $('mFind').addEventListener('input',pickList);
 $('mFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('mList').querySelector('[data-pick]');if(b)choose(b.dataset.pick)}});
-$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)choose(b.dataset.pick)});
+$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)return choose(b.dataset.pick);if(e.target.closest('[data-new]')){const n=$('mFind').value.trim();$('dMove').close();openItem(null,n)}});
 $('mSel').addEventListener('click',e=>{if(e.target.closest('[data-repick]')){$('mFind').value='';pickList();choose('')}});
 $('mUnit').addEventListener('change',lastPrice);
 $('fMove').addEventListener('submit',async e=>{
@@ -638,12 +680,32 @@ $('fMove').addEventListener('submit',async e=>{
 });
 $('fConf').addEventListener('submit',async e=>{e.preventDefault();$('dConf').close();if(confirmFn){try{await confirmFn()}catch(err){toast('Xato: '+(err.message||err),true)}}confirmFn=null});
 
-$('iPhoto').addEventListener('change',()=>{
-  const f=$('iPhoto').files[0];if(!f)return;
-  if(!f.type.startsWith('image/')){$('iPhotoMsg').textContent='Faqat rasm tanlang';return}
-  photoFile=f;photoGone=false;$('iPhotoMsg').textContent='';
-  const u=URL.createObjectURL(f);$('iPrev').outerHTML=`<img class="ph" id="iPrev" src="${esc(u)}" alt="">`;
-});
+async function takePhoto(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(f.type&&!f.type.startsWith('image/')){$('iPhotoMsg').textContent='Faqat rasm tanlang';return}
+  $('iPhotoMsg').textContent='Rasm tayyorlanmoqda…';
+  try{
+    const b=await shrink(f,1000,.85);
+    photoFile=b;photoGone=false;
+    $('iPrev').outerHTML=`<img class="ph" id="iPrev" src="${esc(URL.createObjectURL(b))}" alt="">`;
+    $('iPhotoDel').hidden=false;$('iPhotoMsg').textContent='Rasm tanlandi ('+Math.round(b.size/1024)+' KB). «Saqlash» ni bosing.';
+  }catch(err){photoFile=null;$('iPhotoMsg').textContent='Rasm: '+(err.message||err)}
+}
+$('iPhoto').addEventListener('change',()=>takePhoto($('iPhoto')));
+$('iCam').addEventListener('change',()=>takePhoto($('iCam')));
+$('iPhotoDel').addEventListener('click',()=>{photoFile=null;photoGone=true;$('iPrev').outerHTML='<div class="ph" id="iPrev">📷</div>';$('iPhotoDel').hidden=true;$('iPhotoMsg').textContent='Rasm olib tashlanadi. «Saqlash» ni bosing.'});
+// kompyuterda: rasmni oynaga tashlash yoki Ctrl+V
+$('dItem').addEventListener('dragover',e=>e.preventDefault());
+$('dItem').addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takePhoto({files:[f],set value(v){}})}});
+$('dItem').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takePhoto({files:[f],set value(v){}})}});
+function stockHint(){
+  const u=$('iUnit').value||'birlik';
+  $('iQtyL').firstChild.textContent='Miqdori ('+u+')';
+  $('iPriceL').firstChild.textContent="Narxi — 1 "+u+" uchun, so'm";
+  const q=+$('iQty').value||0,p=+$('iPrice').value||0;
+  $('iStockH').textContent=q&&p?'Kirim: '+fmt(q)+' '+u+' × '+som(p)+' = '+som(q*p):"Yozsangiz, mahsulot qo'shilishi bilan kirim ham yoziladi — alohida «Kirim» qilish shart emas.";
+}
+['iQty','iPrice','iUnit'].forEach(id=>$(id).addEventListener('input',stockHint));
 $('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rep').textContent);toast('Hisobot nusxalandi — Telegramga joylang')}catch(e){const r=document.createRange();r.selectNodeContents($('rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Matn belgilandi — Ctrl+C bosing')}});
 $('bNew').addEventListener('click',()=>openItem());

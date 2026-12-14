@@ -78,3 +78,9 @@ create policy "xodimlar rasm yuklaydi" on storage.objects
 drop policy if exists "xodimlar rasm o'chiradi" on storage.objects;
 create policy "xodimlar rasm o'chiradi" on storage.objects
   for delete to authenticated using (bucket_id = 'photos');
+
+-- Rasmlar: yuklashda o'qish va yangilash ham kerak bo'ladi
+drop policy if exists "xodimlar rasm koradi" on storage.objects;
+create policy "xodimlar rasm koradi" on storage.objects for select to authenticated using (bucket_id='photos');
+drop policy if exists "xodimlar rasm yangilaydi" on storage.objects;
+create policy "xodimlar rasm yangilaydi" on storage.objects for update to authenticated using (bucket_id='photos') with check (bucket_id='photos');
