@@ -66,8 +66,7 @@ def send(text):
 
 
 
-CATS = ["Urug'lik", "O'g'it", "O'simlik himoyasi (pestitsid)", "Yoqilg'i va moy", "Ehtiyot qismlar",
-        "Yem", "Hosil", "Veterinariya dorilari", "Qadoq va inventar", "Boshqa"]
+CATS = ["Sement va quruq aralashmalar", "Qum, shag'al, sheben", "G'isht va bloklar", "Armatura va metall", "Yog'och va fanera", "Tom yopish materiallari", "Gipsokarton va profillar", "Bo'yoq va gruntovka", "Issiqlik va suv izolyatsiyasi", "Kafel, plitka, pol qoplamalari", "Elektr materiallari", "Santexnika: quvurlar", "Santexnika: fitinglar va kranlar", "Santexnika jihozlari", "Mahkamlagichlar (shurup, mix, dyubel)", "Germetik, ko'pik, yelim", "Asbob-uskunalar", "Boshqa"]
 
 
 def cat(it):
