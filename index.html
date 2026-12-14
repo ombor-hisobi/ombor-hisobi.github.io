@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ombor hisobi</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#143928">
 <meta name="claude:search" content="Ombor (sklad) hisobi: mahsulotlar kirimi va chiqimi, qoldiq, kirim narxi va ombordagi tovar qiymati. Har bir mahsulotga minimal qoldiq belgilanadi, kam qolganda sahifa ogohlantiradi. Qishloq xo'jaligi kategoriyalari (urug'lik, o'g'it, pestitsid, yoqilg'i, yem, hosil). Mahsulot rasmi, kg/qop/dona kabi birliklar va Telegramga yuboriladigan hisobot bor. Oq fon, sariq urg'u, jadval va harakatlar tarixi. Inventory, stock control, warehouse tracker.">
 <script>
 // ====== SOZLAMA: Supabase → Project Settings → API ======
@@ -15,7 +18,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--g:#1f4a2a;--g2:#2d6a3c;--w:#f2c14e;--bg:light-dark(#f3f5f0,#0e1610);--card:light-dark(#fff,#16211a);--soft:light-dark(#eef2ec,#1c2a20);--ink:light-dark(#17211a,#e9efe9);--mut:light-dark(#5f6b62,#9aa89d);--line:light-dark(#e2e7df,#26352a);--y:var(--w);--red:light-dark(#c0392b,#ff7a6b);--ok:light-dark(#2d8a4e,#6fd696);--redbg:light-dark(#fdecea,#3a1a16);--slate:light-dark(#4b5a50,#b8c4bb);--sh:0 1px 2px #0000000d,0 8px 24px #1f4a2a14}
+:root{color-scheme:light dark;--g:#143928;--g2:#2d6a3c;--w:#d4a24c;--bg:light-dark(#f3f5f0,#0e1610);--card:light-dark(#fff,#16211a);--soft:light-dark(#eef2ec,#1c2a20);--ink:light-dark(#17211a,#e9efe9);--mut:light-dark(#5f6b62,#9aa89d);--line:light-dark(#e2e7df,#26352a);--y:var(--w);--red:light-dark(#c0392b,#ff7a6b);--ok:light-dark(#2d8a4e,#6fd696);--redbg:light-dark(#fdecea,#3a1a16);--slate:light-dark(#4b5a50,#b8c4bb);--sh:0 1px 2px #0000000d,0 8px 24px #14392814}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -25,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,syste
 header{background:var(--g);color:#fff;padding-bottom:64px;background-image:repeating-linear-gradient(115deg,#ffffff08 0 18px,transparent 18px 36px)}
 header .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-block:22px}
 .brand{display:flex;gap:14px;align-items:center}
-.logo{width:52px;height:52px;border-radius:14px;background:var(--w);display:grid;place-items:center;flex:none}
+.logo{width:52px;height:52px;border-radius:14px;flex:none;object-fit:cover;box-shadow:0 0 0 2px rgb(255 255 255/.18)}
 h1{font-size:clamp(28px,4.5vw,40px);line-height:1.05;margin:0;font-weight:800}
 h2{font-size:22px;margin:0 0 14px;font-weight:800}
 .sub{color:var(--mut);font-size:14px;margin:4px 0 0}
@@ -138,7 +141,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--mut);padding:4
 body.out header,body.out main,body.out #alert{display:none!important}
 #login{border-radius:0;margin:0;box-shadow:none;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--g);background-image:repeating-linear-gradient(115deg,#ffffff0a 0 22px,transparent 22px 44px)}
 #login form{background:var(--card);border-radius:24px;padding:32px;width:min(420px,100%);display:grid;gap:14px;box-shadow:0 30px 80px #0005}
-#login .logo{width:64px;height:64px;border-radius:18px}
+#login .logo{width:96px;height:96px;border-radius:24px}
 #login h1{font-size:32px}
 #login button.p{min-height:50px;font-size:17px}
 @media(max-width:600px){header{padding-bottom:56px}section{padding:16px;border-radius:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}tbody tr:hover td{background:none}tr.low td:first-child{box-shadow:none}.stack td.n{text-align:start}}
@@ -146,7 +149,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body class="out">
 <section id="login"><form id="fLogin">
-  <div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#1f4a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30V9"/><path d="M16 14c-4 0-6-3-6-6 4 0 6 3 6 6zM16 14c4 0 6-3 6-6-4 0-6 3-6 6zM16 21c-4 0-6-3-6-6 4 0 6 3 6 6zM16 21c4 0 6-3 6-6-4 0-6 3-6 6zM16 8c-1.5-2-1.5-4 0-6 1.5 2 1.5 4 0 6z"/></svg></div>
+  <img class="logo" src="logo-256.jpg" alt="" width="52" height="52">
   <h1>Ombor hisobi</h1>
   <p class="sub" style="margin:0">Kirish uchun login va parolingizni yozing. Login va parolni administrator beradi.</p>
   <label>Login<input id="lEmail" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -155,7 +158,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
   <button class="p" type="submit">Kirish</button>
 </form></section>
 <header><div class="wrap">
-  <div class="brand"><div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#1f4a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30V9"/><path d="M16 14c-4 0-6-3-6-6 4 0 6 3 6 6zM16 14c4 0 6-3 6-6-4 0-6 3-6 6zM16 21c-4 0-6-3-6-6 4 0 6 3 6 6zM16 21c4 0 6-3 6-6-4 0-6 3-6 6zM16 8c-1.5-2-1.5-4 0-6 1.5 2 1.5 4 0 6z"/></svg></div><div><h1>Ombor hisobi</h1><p class="sub" id="status">Ma'lumotlar yuklanmoqda…</p></div></div>
+  <div class="brand"><img class="logo" src="logo-256.jpg" alt="" width="52" height="52"><div><h1>Ombor hisobi</h1><p class="sub" id="status">Ma'lumotlar yuklanmoqda…</p></div></div>
   <div class="acts">
     <button class="p" id="bIn">+ Kirim</button>
     <button id="bOut">− Chiqim</button>
