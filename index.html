@@ -94,6 +94,10 @@ label input,label select,label textarea{min-height:44px;padding:8px 12px;border:
 .pbtns{display:flex;flex-wrap:wrap;gap:8px;flex:1}
 .fbtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;flex:1 1 140px}
 .fbtn:hover{border-color:var(--g2)}
+.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:42px;min-width:54px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 .stock{border:1.5px dashed var(--line);border-radius:14px;padding:8px 12px 4px;margin:0;display:grid;gap:8px}
 .stock legend{font-weight:700;font-size:14px;padding:0 6px}
 .pnew{width:100%;min-height:52px;border-radius:12px;font-weight:700}
@@ -189,8 +193,6 @@ body.out header,body.out main,body.out #alert{display:none!important}
 
 <dialog id="dItem"><form id="fItem">
   <h3 id="dItemT">Yangi mahsulot</h3>
-  <label id="iTplL">Tayyor shablondan tanlash<select id="iTpl"></select></label>
-  <p class="hint" id="iTplH">Shablonni tanlasangiz, nom, kategoriya va o'lchovlar o'zi to'ldiriladi. Keyin istalganini o'zgartirishingiz mumkin.</p>
   <div class="pick">
     <div class="ph" id="iPrev">📷</div>
     <div class="pbtns">
@@ -200,25 +202,25 @@ body.out header,body.out main,body.out #alert{display:none!important}
     </div>
   </div>
   <p class="hint" id="iPhotoMsg"></p>
-  <label>Nomi<input id="iName" required maxlength="80" placeholder="masalan: Sement M400"></label>
-  <label>Kategoriya<select id="iCat" required></select></label>
-  <div class="row2">
-    <label>O'lchov birligi<select id="iUnit" required></select></label>
-    <label>Minimal qoldiq<input id="iMin" type="number" min="0" step="any" required value="10"></label>
+  <label>Mahsulot nomi<input id="iName" required maxlength="80" list="tplNames" autocomplete="off" placeholder="masalan: Sement M400"></label>
+  <datalist id="tplNames"></datalist>
+  <div><span class="lbl">Belgisi</span><div class="chips" id="iUnitChips" role="group" aria-label="Belgisi"></div><select id="iUnit" hidden></select></div>
+  <div class="row2" id="iStock">
+    <label id="iQtyL">Nechta olib kelindi<input id="iQty" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+    <label id="iPriceL">Necha puldan olindi<input id="iPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="so'm"></label>
   </div>
-  <div class="row2">
-    <label>Qadoq (ixtiyoriy)<select id="iPack"></select></label>
-    <label id="iSizeL">1 qadoqda nechta<input id="iSize" type="number" min="0" step="any" placeholder="masalan: 300"></label>
-  </div>
-  <p class="hint" id="iPackH">Masalan: g'isht «dona», qadoq «paddon», 1 paddon = 300 dona. Keyin kirim-chiqimni donada ham, paddonda ham kiritish mumkin.</p>
-  <fieldset id="iStock" class="stock"><legend>Hozir omborga qancha keldi? (ixtiyoriy)</legend>
-    <div class="row2">
-      <label id="iQtyL">Miqdori<input id="iQty" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
-      <label id="iPriceL">Narxi, so'm<input id="iPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+  <p class="calc" id="iStockH"></p>
+  <label id="iMinL">Nechta qolganda xabar bersin<input id="iMin" type="number" inputmode="decimal" min="0" step="any" required value="10"></label>
+  <details id="iMore"><summary>Qo'shimcha: kategoriya, qadoq (shart emas)</summary>
+    <div style="display:grid;gap:10px;margin-top:8px">
+      <label>Kategoriya<select id="iCat"></select></label>
+      <div class="row2">
+        <label>Qadoq<select id="iPack"></select></label>
+        <label id="iSizeL">1 qadoqda nechta<input id="iSize" type="number" min="0" step="any" placeholder="masalan: 300"></label>
+      </div>
+      <p class="hint" id="iPackH"></p>
     </div>
-    <p class="hint" id="iStockH">Yozsangiz, mahsulot qo'shilishi bilan kirim ham yoziladi — alohida «Kirim» qilish shart emas.</p>
-  </fieldset>
-  <p class="hint">Qoldiq minimal miqdorga teng yoki undan kam bo'lsa, sahifa ogohlantiradi.</p>
+  </details>
   <p class="err" id="iErr"></p>
   <div class="acts"><button class="p" type="submit">Saqlash</button><button type="button" data-close>Bekor qilish</button><button type="button" id="iDel" hidden style="margin-inline-start:auto;color:var(--red)">O'chirish</button></div>
 </form></dialog>
@@ -267,7 +269,7 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 
 let items=[],moves=[],filter='all',db=null,assets=null,loaded={i:false,m:false},prevLow=null,mType='in',editId=null,confirmFn=null,photoFile=null,photoGone=false,period='day';
 const CATS=["Sement va quruq aralashmalar","Qum, shag'al, sheben","G'isht va bloklar","Armatura va metall","Yog'och va fanera","Tom yopish materiallari","Gipsokarton va profillar","Bo'yoq va gruntovka","Issiqlik va suv izolyatsiyasi","Kafel, plitka, pol qoplamalari","Elektr materiallari","Santexnika: quvurlar","Santexnika: fitinglar va kranlar","Santexnika jihozlari","Mahkamlagichlar (shurup, mix, dyubel)","Germetik, ko'pik, yelim","Asbob-uskunalar","Boshqa"];
-const UNITS=["dona","kg","tonna","qop","metr","m²","m³","litr","list","rulon","pachka","quti","juft","komplekt","tyubik","chelak","kanistra","paddon","bog'lam","gramm"];
+const UNITS=["dona","m","kg","m²","m³","litr","qop","list","rulon","pachka","quti","tonna","komplekt","juft","tyubik","chelak"];
 const PACKS=["paddon","qop","quti","pachka","bog'lam","rulon","chelak","kanistra","list","tonna","dona","komplekt","mashina"];
 // Tayyor shablonlar: [nom, kategoriya, birlik, qadoq, 1 qadoqda nechta, minimal qoldiq]
 const TPL=[
@@ -288,9 +290,9 @@ const TPL=[
  ["Armatura 10 mm","Armatura va metall","kg","tonna",1000,200],
  ["Armatura 12 mm","Armatura va metall","kg","tonna",1000,300],
  ["Armatura 14 mm","Armatura va metall","kg","tonna",1000,300],
- ["Profil truba 40×20","Armatura va metall","metr","dona",6,60],
- ["Profil truba 60×40","Armatura va metall","metr","dona",6,60],
- ["Burchak (ugolok) 50×50","Armatura va metall","metr","dona",6,30],
+ ["Profil truba 40×20","Armatura va metall","m","dona",6,60],
+ ["Profil truba 60×40","Armatura va metall","m","dona",6,60],
+ ["Burchak (ugolok) 50×50","Armatura va metall","m","dona",6,30],
  ["Bog'lash simi (vyazalka)","Armatura va metall","kg","",0,10],
  ["Taxta 50×150×6000","Yog'och va fanera","dona","",0,20],
  ["Brus 100×100×6000","Yog'och va fanera","dona","",0,10],
@@ -313,18 +315,18 @@ const TPL=[
  ["Kafel devor uchun","Kafel, plitka, pol qoplamalari","m²","quti",1.5,10],
  ["Pol plitkasi (keramogranit)","Kafel, plitka, pol qoplamalari","m²","quti",1.44,10],
  ["Laminat","Kafel, plitka, pol qoplamalari","m²","pachka",2.4,10],
- ["Kabel VVG 3×2,5","Elektr materiallari","metr","bog'lam",100,100],
- ["Kabel VVG 3×1,5","Elektr materiallari","metr","bog'lam",100,100],
+ ["Kabel VVG 3×2,5","Elektr materiallari","m","bog'lam",100,100],
+ ["Kabel VVG 3×1,5","Elektr materiallari","m","bog'lam",100,100],
  ["Rozetka","Elektr materiallari","dona","",0,20],
  ["Vyklyuchatel","Elektr materiallari","dona","",0,20],
  ["Avtomat 16 A","Elektr materiallari","dona","",0,10],
- ["Gofra quvur 20 mm","Elektr materiallari","metr","bog'lam",50,100],
- ["PPR quvur 20 mm","Santexnika: quvurlar","metr","dona",4,40],
- ["PPR quvur 25 mm","Santexnika: quvurlar","metr","dona",4,40],
- ["PPR quvur 32 mm","Santexnika: quvurlar","metr","dona",4,20],
- ["Metalloplast quvur 16 mm","Santexnika: quvurlar","metr","bog'lam",100,100],
- ["Kanalizatsiya quvuri 50 mm","Santexnika: quvurlar","metr","dona",2,20],
- ["Kanalizatsiya quvuri 110 mm","Santexnika: quvurlar","metr","dona",3,20],
+ ["Gofra quvur 20 mm","Elektr materiallari","m","bog'lam",50,100],
+ ["PPR quvur 20 mm","Santexnika: quvurlar","m","dona",4,40],
+ ["PPR quvur 25 mm","Santexnika: quvurlar","m","dona",4,40],
+ ["PPR quvur 32 mm","Santexnika: quvurlar","m","dona",4,20],
+ ["Metalloplast quvur 16 mm","Santexnika: quvurlar","m","bog'lam",100,100],
+ ["Kanalizatsiya quvuri 50 mm","Santexnika: quvurlar","m","dona",2,20],
+ ["Kanalizatsiya quvuri 110 mm","Santexnika: quvurlar","m","dona",3,20],
  ["PPR burchak 90° 20 mm","Santexnika: fitinglar va kranlar","dona","pachka",50,50],
  ["PPR mufta 20 mm","Santexnika: fitinglar va kranlar","dona","pachka",50,50],
  ["PPR troynik 20 mm","Santexnika: fitinglar va kranlar","dona","pachka",50,50],
@@ -507,6 +509,7 @@ function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className=bad?'ba
 const opts=(list,cur)=>{const l=list.slice();if(cur&&!l.includes(cur))l.unshift(cur);return l.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')};
 function fillUnitSel(unit,pack){
   $('iUnit').innerHTML=opts(UNITS,unit);$('iUnit').value=unit;
+  $('iUnitChips').innerHTML=[...$('iUnit').options].map(o=>`<button type="button" data-u="${esc(o.value)}" aria-pressed="${o.value===unit}">${esc(o.value)}</button>`).join('');
   $('iPack').innerHTML='<option value="">— qadoqsiz —</option>'+opts(PACKS,pack);$('iPack').value=pack||'';
 }
 function packHint(){
@@ -516,28 +519,29 @@ function packHint(){
   $('iPackH').textContent=p?(n>0?`1 ${p} = ${fmt(n)} ${u}. Kirim-chiqimni «${u}» da ham, «${p}» da ham kiritish mumkin.`:`1 ${p}da nechta ${u} borligini yozing.`)
     :`Mahsulot faqat «${u}» da hisoblanadi. Paddon, quti, bog'lam kabi qadoq bo'lsa, «Qadoq» dan tanlang.`;
 }
-$('iTpl').innerHTML='<option value="">— shablonsiz, o\'zim yozaman —</option>'+CATS.filter(c=>TPL.some(t=>t[1]===c)).map(c=>`<optgroup label="${esc(c)}">`+TPL.map((t,i)=>t[1]===c?`<option value="${i}">${esc(t[0])}</option>`:'').join('')+'</optgroup>').join('');
-$('iTpl').addEventListener('change',()=>{
-  const t=TPL[$('iTpl').value];if(!t)return;
-  $('iName').value=t[0];
+$('tplNames').innerHTML=TPL.map(t=>`<option value="${esc(t[0])}">`).join('');
+function applyTpl(t){
   if(![...$('iCat').options].some(o=>o.value===t[1]))$('iCat').insertAdjacentHTML('afterbegin',`<option>${esc(t[1])}</option>`);
-  $('iCat').value=t[1];fillUnitSel(t[2],t[3]);$('iSize').value=t[4]||'';$('iMin').value=t[5];packHint();
-});
+  $('iCat').value=t[1];fillUnitSel(t[2],t[3]);$('iSize').value=t[4]||'';$('iMin').value=t[5];packHint();stockHint();
+}
+$('iName').addEventListener('change',()=>{if(editId)return;const t=TPL.find(t=>t[0].toLowerCase()===$('iName').value.trim().toLowerCase());if(t)applyTpl(t)});
+$('iUnitChips').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;
+  fillUnitSel(b.dataset.u,$('iPack').value===b.dataset.u?'':$('iPack').value);packHint();stockHint()});
 ['iUnit','iPack','iSize'].forEach(id=>$(id).addEventListener('input',packHint));
 function openItem(id,preName){
   editId=id||null;const it=items.find(i=>i.id===id);
   $('dItemT').textContent=it?'Mahsulotni tahrirlash':'Yangi mahsulot';
-  $('iTplL').hidden=$('iTplH').hidden=!!it;$('iTpl').value='';
+  $('iMore').open=!!(it&&it.pack);
   $('iName').value=it?it.name:'';$('iMin').value=it?it.min:10;
   $('iCat').innerHTML=catList().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  $('iCat').value=it?catOf(it):($('cF').value||CATS[0]);
+  $('iCat').value=it?catOf(it):($('cF').value||'Boshqa');
   fillUnitSel(it?it.unit:'dona',it?(it.pack||''):'');
   $('iSize').value=it&&it.size?it.size:'';packHint();
   $('iStock').hidden=!!it;$('iQty').value='';$('iPrice').value='';
   if(!it&&preName){
     $('iName').value=preName;
-    const k=TPL.findIndex(t=>t[0].toLowerCase().includes(preName.toLowerCase()));
-    if(k>=0){$('iTpl').value=k;$('iTpl').dispatchEvent(new Event('change'))}
+    const t=TPL.find(t=>t[0].toLowerCase().includes(preName.toLowerCase()));
+    if(t)applyTpl(t);
   }
   stockHint();
   photoFile=null;photoGone=false;$('iPhoto').value='';$('iCam').value='';$('iPhotoMsg').textContent='Rasm ixtiyoriy — keyin ham «Tahrir» orqali qo\'shish mumkin.';
@@ -615,12 +619,12 @@ $('fItem').addEventListener('submit',async e=>{
   const name=$('iName').value.trim();if(!name){$('iErr').textContent='Nomini kiriting';return}
   if(items.some(i=>i.name.toLowerCase()===name.toLowerCase()&&i.id!==editId)){$('iErr').textContent='Bunday mahsulot bor';return}
   const unit=$('iUnit').value.trim()||'dona',pack=$('iPack').value.trim(),size=+$('iSize').value||0;
-  if(pack&&!(size>0)){$('iErr').textContent='1 '+pack+' da nechta '+unit+' borligini kiriting';return}
-  if(pack&&pack===unit){$('iErr').textContent='Qadoq birligi asosiy birlikdan farq qilsin';return}
+  if(pack&&!(size>0)){$('iMore').open=true;$('iErr').textContent='Qo\'shimcha bo\'limida: 1 '+pack+'da nechta '+unit+' borligini yozing yoki qadoqni «qadoqsiz» qiling';return}
+  if(pack&&pack===unit){$('iMore').open=true;$('iErr').textContent='Qadoq belgidan farq qilsin';return}
   const old=items.find(i=>i.id===editId);
-  const data={name,unit,min:+$('iMin').value||0,cat:$('iCat').value.trim(),pack:pack&&size>0?pack:'',size:pack&&size>0?size:0,photo:old?.photo||'',thumb:old?.thumb||'',created:old?.created||new Date().toISOString()};
+  const data={name,unit,min:+$('iMin').value||0,cat:$('iCat').value.trim()||'Boshqa',pack:pack&&size>0?pack:'',size:pack&&size>0?size:0,photo:old?.photo||'',thumb:old?.thumb||'',created:old?.created||new Date().toISOString()};
   const iq=old?0:(+$('iQty').value||0),ip=+$('iPrice').value||0;
-  if(iq>0&&!(ip>0)){$('iErr').textContent='Kelgan miqdorning narxini kiriting (yoki miqdorni bo\'sh qoldiring)';$('iPrice').focus();return}
+  if(iq>0&&!(ip>0)){$('iErr').textContent='Necha puldan olinganini yozing';$('iPrice').focus();return}
   const btn=e.submitter;if(btn)btn.disabled=true;
   const id=editId||uid();
   try{
@@ -699,11 +703,12 @@ $('dItem').addEventListener('dragover',e=>e.preventDefault());
 $('dItem').addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takePhoto({files:[f],set value(v){}})}});
 $('dItem').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takePhoto({files:[f],set value(v){}})}});
 function stockHint(){
-  const u=$('iUnit').value||'birlik';
-  $('iQtyL').firstChild.textContent='Miqdori ('+u+')';
-  $('iPriceL').firstChild.textContent="Narxi — 1 "+u+" uchun, so'm";
+  const u=$('iUnit').value||'dona';
+  $('iQtyL').firstChild.textContent='Nechta olib kelindi ('+u+')';
+  $('iPriceL').firstChild.textContent='Necha puldan olindi (1 '+u+')';
+  $('iMinL').firstChild.textContent='Nechta qolganda xabar bersin ('+u+')';
   const q=+$('iQty').value||0,p=+$('iPrice').value||0;
-  $('iStockH').textContent=q&&p?'Kirim: '+fmt(q)+' '+u+' × '+som(p)+' = '+som(q*p):"Yozsangiz, mahsulot qo'shilishi bilan kirim ham yoziladi — alohida «Kirim» qilish shart emas.";
+  $('iStockH').textContent=q&&p?'Jami: '+fmt(q)+' '+u+' × '+som(p)+' = '+som(q*p):'';
 }
 ['iQty','iPrice','iUnit'].forEach(id=>$(id).addEventListener('input',stockHint));
 $('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
