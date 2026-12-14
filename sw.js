@@ -1,7 +1,7 @@
 // Ombor hisobi — ilova (PWA) uchun xizmat skripti.
 // Sahifa har doim internetdan yangisi olinadi; internet bo'lmasa oxirgi saqlangan nusxa ochiladi.
 // Baza (Supabase) so'rovlari bu yerda saqlanmaydi.
-const C = 'ombor-v1';
+const C = 'ombor-v2';
 const SHELL = ['./', 'index.html', 'logo-256.jpg', 'favicon.png', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

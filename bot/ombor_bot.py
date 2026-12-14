@@ -161,7 +161,7 @@ def daily(items, moves, sales=()):
             p["i"] += q; p["s"] += q * pr; sin += q * pr
         else:
             p["o"] += q; sout += q * pr
-    L = ["📦 OMBOR HISOBOTI", "Sana: " + ".".join(reversed(today_s.split("-"))), ""]
+    L = ["📦 DOʻKON HISOBOTI", "Sana: " + ".".join(reversed(today_s.split("-"))), ""]
     lows = [s for s in S if s["low"]]
     if lows:
         L.append(f"⚠️ KAM QOLGAN ({len(lows)}):")

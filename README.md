@@ -1,4 +1,4 @@
-# Ombor hisobi
+# Doʻkon hisobi
 
 Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar login-parol bilan kiradi. Kam qolgan mahsulotlar va kunlik hisobot Telegramga yuboriladi.
 
