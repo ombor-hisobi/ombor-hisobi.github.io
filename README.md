@@ -19,11 +19,9 @@ Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar log
    Xodim saytda faqat `LOGIN` va parolni yozadi.
 4. Supabase → Project Settings → API: `Project URL` va `anon public` kalitni `index.html` boshidagi `SUPABASE_URL` / `SUPABASE_KEY` ga yozing.
 5. GitHub → repo → Settings → Pages → Source: *Deploy from a branch*, `main` / `(root)`.
-6. GitHub → repo → Settings → Secrets and variables → Actions → **New repository secret**:
-   - `TELEGRAM_TOKEN` — bot tokeni (@BotFather)
-   - `TELEGRAM_CHAT_ID` — hisobot boradigan chat
-   - `SUPABASE_URL` — Project URL
-   - `SUPABASE_SERVICE_KEY` — Project Settings → API → `service_role` (maxfiy! faqat shu yerga)
+6. GitHub → repo → Settings → Secrets and variables → Actions:
+   - **Secrets**: `TELEGRAM_TOKEN` (bot tokeni), `SUPABASE_SERVICE_KEY` (Supabase → API Keys → `service_role`, maxfiy!)
+   - **Variables**: `TELEGRAM_CHAT_ID` (hisobot boradigan chat), `SUPABASE_URL` (Project URL)
 7. GitHub → Actions → *Telegram hisobot* → Run workflow → `test`.
 
 Eslatma: GitHub 60 kun davomida repoda hech qanday o'zgarish bo'lmasa, rejalashtirilgan ishlarni to'xtatadi — Actions sahifasida qayta yoqish kifoya.
