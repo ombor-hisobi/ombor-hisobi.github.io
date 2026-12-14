@@ -77,6 +77,42 @@ tr.low .lvl i{background:var(--red)}
 .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft);white-space:nowrap}
 .tag.low{background:var(--redbg);color:var(--red)}
 button.sale{background:var(--w);color:#1d1606}
+dialog.pos{width:min(1100px,calc(100vw - 12px));max-width:none;height:calc(100dvh - 16px);max-height:none}
+dialog.pos form{height:100%;display:flex;flex-direction:column;gap:10px}
+.posh{display:flex;justify-content:space-between;align-items:center}
+.posh h3{margin:0}
+.posg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 380px;gap:14px}
+.posl{min-height:0;display:flex;flex-direction:column;gap:10px}
+.sgrid{flex:1;overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start;padding:2px}
+.sg{display:flex;flex-direction:column;padding:0;border-radius:14px;border:1.5px solid var(--line);background:var(--card);overflow:hidden;text-align:start;font-weight:600;min-height:auto;height:auto}
+.sg>*{flex:none}
+.sg:hover{border-color:var(--g2)}
+.sg .im{aspect-ratio:1/1;background:var(--soft);display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--g2);position:relative}
+.sg .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg .tx{padding:7px 9px 9px;display:grid;gap:2px;font-size:13.5px;line-height:1.25}
+.sg small{color:var(--mut);font-weight:500;font-size:12px}
+.sg b{font-size:13px}
+.sg.zero{opacity:.45}
+.sg .inc{position:absolute;top:6px;right:6px;background:var(--g);color:#fff;border-radius:99px;font-size:12px;padding:2px 8px}
+.posr{min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:16px;padding:12px}
+.posr h4{margin:0;font-size:16px}
+.cart{flex:1;overflow:auto;display:grid;gap:6px;align-content:start}
+.cl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer}
+.cl .nm{font-weight:700;font-size:14px}
+.cl small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+.cl .sm{font-weight:800;white-space:nowrap}
+.cl .x{min-height:32px;min-width:32px;padding:0;color:var(--red)}
+.tot .big b{font-size:22px}
+button.big{min-height:54px;font-size:17px}
+.qhead{display:flex;gap:12px;align-items:center}
+.qhead .ph{width:64px;height:64px}
+input.huge{font-size:24px;font-weight:800;min-height:56px}
+@media(max-width:800px){
+  dialog.pos{height:100dvh;width:100vw;border-radius:0}
+  .posg{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}
+  .sgrid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .posr{max-height:58dvh}
+}
 dialog.wide{width:min(760px,calc(100vw - 16px))}
 table.lines{width:100%;border-collapse:collapse;font-size:14px}
 table.lines th{font-size:12px;color:var(--mut);text-align:start;padding:6px 4px;border-bottom:1.5px solid var(--line)}
@@ -333,29 +369,47 @@ body.out header,body.out main,body.out #alert{display:none!important}
   <div class="acts"><button class="p" type="submit" style="background:var(--red);border-color:var(--red);color:#fff">Ha, o'chirish</button><button type="button" data-close>Bekor qilish</button></div>
 </form></dialog>
 
-<dialog id="dSale" class="wide"><form id="fSale">
-  <h3>🧾 Sotuv — chek</h3>
-  <div class="row2">
-    <label>Xaridor<input id="sCust" list="custList" autocomplete="off" maxlength="80" placeholder="Ism yoki do'kon nomi"></label>
-    <label>Telefon<input id="sPhone" type="tel" inputmode="tel" maxlength="30" placeholder="+998"></label>
+<dialog id="dSale" class="pos"><form id="fSale">
+  <div class="posh"><h3>🛒 Sotuv — kassa</h3><button type="button" class="s" data-close>✕ Yopish</button></div>
+  <div class="posg">
+    <div class="posl">
+      <input id="sFind" type="search" autocomplete="off" placeholder="🔍 Mahsulot qidirish: sement, sim, kran…" aria-label="Mahsulot qidirish">
+      <div id="sList" class="sgrid"></div>
+    </div>
+    <div class="posr">
+      <h4>Savatcha <span id="sCount"></span></h4>
+      <div id="sCart" class="cart"></div>
+      <p class="hint" id="sEmpty">Savatcha bo'sh. Mahsulotni bosing, miqdorini yozing — narxi o'zi hisoblanadi.</p>
+      <div class="tot">
+        <div class="big"><span>Jami</span><b id="sTotal">0 so'm</b></div>
+        <label class="paid"><span>To'landi</span><input id="sPaid" type="number" inputmode="decimal" min="0" step="any"></label>
+        <div class="red" id="sDebtRow" hidden><span>Qarzga</span><b id="sDebt">0 so'm</b></div>
+      </div>
+      <details id="sMore"><summary>Xaridor, sana, izoh (shart emas)</summary>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <label>Xaridor<input id="sCust" list="custList" autocomplete="off" maxlength="80" placeholder="Qarzga berilsa — ismi"></label>
+          <label>Telefon<input id="sPhone" type="tel" inputmode="tel" maxlength="30" placeholder="shart emas"></label>
+          <div class="row2"><label>Sana<input id="sDate" type="date"></label><label>Izoh<input id="sNote" maxlength="120"></label></div>
+        </div>
+      </details>
+      <datalist id="custList"></datalist>
+      <p class="hint" id="sOld"></p>
+      <p class="err" id="sErr"></p>
+      <button class="p big" type="submit">🧾 Chek chiqarish</button>
+    </div>
   </div>
-  <datalist id="custList"></datalist>
-  <p class="hint" id="sOld"></p>
-  <label>Mahsulot qo'shish<input id="sFind" type="search" autocomplete="off" placeholder="Nomini yozing: sement, kabel, kran…"></label>
-  <div id="sList" class="plist"></div>
-  <div class="scroll"><table class="lines"><thead><tr><th>№</th><th>Mahsulot</th><th class="n">Soni</th><th class="n">Narxi</th><th class="n">Summa</th><th></th></tr></thead><tbody id="sLines"></tbody></table></div>
-  <p class="hint" id="sEmpty">Hali mahsulot qo'shilmagan. Yuqorida qidirib, bosing.</p>
-  <div class="tot">
-    <div><span>Jami summa</span><b id="sTotal">0 so'm</b></div>
-    <label class="paid"><span>To'landi</span><input id="sPaid" type="number" inputmode="decimal" min="0" step="any"></label>
-    <div class="red"><span>Qarzga yozildi</span><b id="sDebt">0 so'm</b></div>
+</form></dialog>
+
+<dialog id="dQty"><form id="fQty">
+  <div class="qhead"><div id="qPh"></div><div><h3 id="qName" style="margin:0"></h3><p class="hint" id="qLeft" style="margin:2px 0 0"></p></div></div>
+  <div class="qrow">
+    <label>Miqdori<input id="qQty" type="number" inputmode="decimal" min="0" step="any" required class="huge"></label>
+    <label>Birlik<select id="qUnit"></select></label>
   </div>
-  <details><summary>Qo'shimcha: sana, izoh</summary><div class="row2" style="margin-top:8px">
-    <label>Sana<input id="sDate" type="date"></label>
-    <label>Izoh<input id="sNote" maxlength="120"></label>
-  </div></details>
-  <p class="err" id="sErr"></p>
-  <div class="acts"><button class="p" type="submit">Saqlash va chek chiqarish</button><button type="button" data-close>Bekor qilish</button></div>
+  <label id="qPriceL">Narxi (1 birlik), so'm<input id="qPrice" type="number" inputmode="decimal" min="0" step="any" required></label>
+  <p class="calc" id="qSum"></p>
+  <p class="err" id="qErr"></p>
+  <div class="acts"><button class="p" type="submit" id="qOk">🛒 Savatchaga qo'shish</button><button type="button" data-close>Bekor qilish</button><button type="button" id="qDel" hidden style="margin-inline-start:auto;color:var(--red)">Olib tashlash</button></div>
 </form></dialog>
 
 <dialog id="dChek" class="wide"><div class="chekwrap">
@@ -873,38 +927,63 @@ function openSale(preId){
   ['sCust','sPhone','sFind','sNote','sPaid'].forEach(k=>$(k).value='');$('sDate').value=today();$('sErr').textContent='';
   const seen={};
   $('custList').innerHTML=sales.slice().sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')).filter(x=>x.customer&&!seen[x.customer.toLowerCase()]&&(seen[x.customer.toLowerCase()]=1)).map(x=>`<option value="${esc(x.customer)}">${esc(x.phone||'')}</option>`).join('');
-  saleList();drawLines();$('dSale').showModal();
-  if(preId)addLine(preId);else $('sCust').focus();
+  $('sMore').open=false;saleList();drawLines();$('dSale').showModal();
+  if(preId)addLine(preId);else setTimeout(()=>$('sFind').focus(),0);
 }
 function saleList(){
   const q=$('sFind').value.trim().toLowerCase();
-  if(!q){$('sList').innerHTML='';return}
-  const r=stats().filter(s=>s.it.name.toLowerCase().includes(q)).sort((a,b)=>(b.left>0)-(a.left>0)).slice(0,6);
-  $('sList').innerHTML=r.map(s=>`<button type="button" class="pi${s.left>0?'':' zero'}" data-add="${esc(s.it.id)}">${ph(s.it)}<span>${esc(s.it.name)}<small>Qoldiq: ${esc(fmt(s.left))} ${esc(s.it.unit)} · ${+s.it.sell?'sotish '+esc(som(s.it.sell)):'sotish narxi yozilmagan'}</small></span></button>`).join('')||'<p class="hint">Topilmadi.</p>';
+  const inCart={};for(const l of saleLines)inCart[l.item]=(inCart[l.item]||0)+1;
+  const r=stats().filter(s=>!q||s.it.name.toLowerCase().includes(q)||catOf(s.it).toLowerCase().includes(q)).sort((a,b)=>((b.left>0)-(a.left>0))||a.it.name.localeCompare(b.it.name));
+  $('sList').innerHTML=r.map(s=>{const im=src(s.it);return `<button type="button" class="sg${s.left>0?'':' zero'}" data-add="${esc(s.it.id)}">
+<span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:esc((s.it.name||'?').slice(0,1).toUpperCase())}${inCart[s.it.id]?'<span class="inc">🛒</span>':''}</span>
+<span class="tx">${esc(s.it.name)}<b>${+s.it.sell?esc(som(s.it.sell))+' / '+esc(s.it.unit):'<small>narx yo\'q</small>'}</b><small>Qoldi: ${esc(fmt(s.left))} ${esc(s.it.unit)}</small></span></button>`}).join('')||'<p class="hint">Topilmadi.</p>';
 }
-function addLine(id){
+let qItem=null,qIdx=-1;
+function addLine(id,idx){
   const it=items.find(i=>i.id===id);if(!it)return;
-  let i=saleLines.findIndex(l=>l.item===id&&l.eu===it.unit);
-  if(i>=0)saleLines[i].eq=(+saleLines[i].eq||0)+1;else{saleLines.push({item:id,eq:1,eu:it.unit,ep:+it.sell||0});i=saleLines.length-1}
-  $('sFind').value='';saleList();drawLines();
-  setTimeout(()=>{const r=$('sLines').querySelectorAll('tr')[i];r&&r.querySelector('[data-k=eq]').select()},0);
+  qItem=it;qIdx=idx??-1;const l=qIdx>=0?saleLines[qIdx]:null;
+  const s=stats().find(x=>x.it.id===id);
+  $('qPh').innerHTML=ph(it).replace('class="ph"','class="ph"');$('qName').textContent=it.name;
+  $('qLeft').textContent='Omborda: '+fmt(s?s.left:0)+' '+it.unit+(s?packs(it,s.left):'');
+  const u=[it.unit];if(it.pack&&+it.size)u.push(it.pack);
+  $('qUnit').innerHTML=u.map(x=>`<option>${esc(x)}</option>`).join('');$('qUnit').value=l?l.eu:it.unit;$('qUnit').disabled=u.length<2;
+  $('qQty').value=l?l.eq:'';$('qPrice').value=l?l.ep:(+it.sell?it.sell:'');
+  $('qDel').hidden=!l;$('qOk').textContent=l?'Saqlash':'🛒 Savatchaga qo\'shish';$('qErr').textContent='';
+  qCalc();$('dQty').showModal();setTimeout(()=>$('qQty').select(),0);
 }
+const qF=()=>qItem&&qItem.pack&&$('qUnit').value===qItem.pack?(+qItem.size||1):1;
+function qCalc(){
+  const u=$('qUnit').value,q=+$('qQty').value||0,p=+$('qPrice').value||0;
+  $('qPriceL').firstChild.textContent='Narxi — 1 '+u+' uchun, so\'m';
+  $('qSum').textContent=q&&p?fmt(q)+' '+u+' × '+som(p)+' = '+som(q*p):(q?'Narxini yozing':'Miqdorini yozing');
+}
+['qQty','qPrice'].forEach(k=>$(k).addEventListener('input',qCalc));
+let qPrevF=1;$('qUnit').addEventListener('focus',()=>qPrevF=qF());
+$('qUnit').addEventListener('change',()=>{const f=qF();if(+$('qPrice').value)$('qPrice').value=Math.round(+$('qPrice').value/qPrevF*f*100)/100;qPrevF=f;qCalc()});
+$('fQty').addEventListener('submit',e=>{e.preventDefault();
+  const q=+$('qQty').value||0,p=+$('qPrice').value||0;
+  if(!(q>0)){$('qErr').textContent='Miqdorini yozing';return}
+  if(!(p>0)){$('qErr').textContent='Narxini yozing';return}
+  const s=stats().find(x=>x.it.id===qItem.id),other=saleLines.reduce((a,l,i)=>a+(l.item===qItem.id&&i!==qIdx?(+l.eq)*lf(l):0),0);
+  if(s&&q*qF()+other>s.left+1e-9){$('qErr').textContent='Omborda faqat '+fmt(s.left)+' '+qItem.unit+' bor';return}
+  const line={item:qItem.id,eq:q,eu:$('qUnit').value,ep:p};
+  if(qIdx>=0)saleLines[qIdx]=line;else{const j=saleLines.findIndex(l=>l.item===line.item&&l.eu===line.eu&&+l.ep===p);if(j>=0)saleLines[j].eq=+saleLines[j].eq+q;else saleLines.push(line)}
+  $('dQty').close();drawLines();saleList();
+});
+$('qDel').addEventListener('click',()=>{if(qIdx>=0)saleLines.splice(qIdx,1);$('dQty').close();drawLines();saleList()});
 function drawLines(){
   $('sEmpty').hidden=saleLines.length>0;
-  $('sLines').innerHTML=saleLines.map((l,i)=>{
-    const it=items.find(x=>x.id===l.item)||{name:'?',unit:''},u=[it.unit];if(it.pack&&+it.size)u.push(it.pack);
-    return `<tr><td>${i+1}</td><td>${esc(it.name)}</td>
-<td class="n"><div class="q"><input data-k="eq" data-i="${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.eq)}" aria-label="Soni">${u.length>1?`<select data-k="eu" data-i="${i}" aria-label="Birlik">${u.map(x=>`<option${x===l.eu?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<span style="align-self:center">${esc(it.unit)}</span>`}</div></td>
-<td class="n pr"><input data-k="ep" data-i="${i}" type="number" inputmode="decimal" min="0" step="any" value="${l.ep?esc(l.ep):''}" placeholder="narx" aria-label="Narxi"></td>
-<td class="n" data-sum></td><td><button type="button" class="x" data-rm="${i}" aria-label="Olib tashlash">✕</button></td></tr>`}).join('');
+  $('sCount').textContent=saleLines.length?'('+saleLines.length+')':'';
+  $('sCart').innerHTML=saleLines.map((l,i)=>{const it=items.find(x=>x.id===l.item)||{name:'?'};
+    return `<div class="cl" data-ed="${i}"><div><span class="nm">${i+1}. ${esc(it.name)}</span><small>${esc(fmt(l.eq))} ${esc(l.eu)} × ${esc(som(l.ep))}</small></div><span class="sm">${esc(som((+l.eq)*(+l.ep)))}</span><button type="button" class="x" data-rm="${i}" aria-label="Olib tashlash">✕</button></div>`}).join('');
   saleTotals();
 }
 function saleTotals(){
   const t=saleLines.reduce((a,l)=>a+(+l.eq||0)*(+l.ep||0),0);
   if(!paidTouched)$('sPaid').value=t?Math.round(t):'';
-  const p=+$('sPaid').value||0;
-  $('sTotal').textContent=som(t);$('sDebt').textContent=som(Math.max(t-p,0));
-  $('sLines').querySelectorAll('[data-sum]').forEach((td,i)=>{const l=saleLines[i];td.textContent=som((+l.eq||0)*(+l.ep||0))});
+  const p=+$('sPaid').value||0,d=Math.max(Math.round(t)-p,0);
+  $('sTotal').textContent=som(t);$('sDebt').textContent=som(d);$('sDebtRow').hidden=!(d>0.5);
+  if(d>0.5)$('sMore').open=true;
   const has=$('sCust').value.trim()||$('sPhone').value.trim(),old=has?debtOf(custKey($('sCust').value,$('sPhone').value)):0;
   $('sOld').textContent=old>0.5?'⚠ Bu xaridorning eski qarzi: '+som(old):'';
   return t;
@@ -912,11 +991,8 @@ function saleTotals(){
 $('sFind').addEventListener('input',saleList);
 $('sFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('sList').querySelector('[data-add]');if(b)addLine(b.dataset.add)}});
 $('sList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addLine(b.dataset.add)});
-$('sLines').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,l=saleLines[i];if(!l)return;
-  if(el.dataset.k==='eq')l.eq=el.value;else if(el.dataset.k==='ep')l.ep=el.value;saleTotals()});
-$('sLines').addEventListener('change',e=>{const el=e.target;if(el.dataset.k!=='eu')return;const l=saleLines[+el.dataset.i];
-  const f0=lf(l);l.eu=el.value;const f1=lf(l);l.ep=Math.round((+l.ep||0)/f0*f1*100)/100;drawLines()});
-$('sLines').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){saleLines.splice(+b.dataset.rm,1);drawLines()}});
+$('sCart').addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(x){saleLines.splice(+x.dataset.rm,1);drawLines();saleList();return}
+  const r=e.target.closest('[data-ed]');if(r){const l=saleLines[+r.dataset.ed];addLine(l.item,+r.dataset.ed)}});
 $('sPaid').addEventListener('input',()=>{paidTouched=true;saleTotals()});
 $('sCust').addEventListener('change',()=>{const n=$('sCust').value.trim().toLowerCase();const x=sales.slice().sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')).find(x=>(x.customer||'').toLowerCase()===n);if(x&&!$('sPhone').value)$('sPhone').value=x.phone||'';saleTotals()});
 $('sPhone').addEventListener('input',saleTotals);
@@ -930,7 +1006,7 @@ $('fSale').addEventListener('submit',async e=>{
   const S=stats();
   for(const id in need){const s=S.find(x=>x.it.id===id);if(s&&need[id]>s.left+1e-9){$('sErr').textContent=s.it.name+': omborda faqat '+fmt(s.left)+' '+s.it.unit+' bor';return}}
   const total=Math.round(L.reduce((a,l)=>a+(+l.eq)*(+l.ep),0)),paid=+$('sPaid').value||0;
-  if(total-paid>0.5&&!$('sCust').value.trim()&&!$('sPhone').value.trim()){$('sErr').textContent='Qarzga yozish uchun xaridor ismi yoki telefonini kiriting';$('sCust').focus();return}
+  if(total-paid>0.5&&!$('sCust').value.trim()&&!$('sPhone').value.trim()){$('sMore').open=true;$('sErr').textContent='Qarzga berish uchun xaridor ismini yozing (yoki to\'liq to\'lovni kiriting)';$('sCust').focus();return}
   const id=uid(),ts=new Date().toISOString(),date=$('sDate').value||today(),customer=$('sCust').value.trim(),phone=$('sPhone').value.trim();
   const lines=L.map(l=>{const it=items.find(i=>i.id===l.item);return{item:l.item,name:it?it.name:'?',eq:+l.eq,eu:l.eu,ep:+l.ep,sum:Math.round((+l.eq)*(+l.ep))}});
   const btn=e.submitter;if(btn)btn.disabled=true;
@@ -953,7 +1029,7 @@ function chekHtml(x){
   return `<div class="ck">
 <div class="top"><div>
 <div class="shop">${esc(shop.name||SHOP_NAME)}</div>${shop.addr?`<div class="addr">${esc(shop.addr)}</div>`:''}
-<div style="margin-top:8px">Xaridor: <b>${esc(x.customer||'—')}</b> ${esc(x.phone||'')}</div>
+${(x.customer||x.phone)?`<div style="margin-top:8px">Xaridor: <b>${esc(x.customer||'')}</b> ${esc(x.phone||'')}</div>`:''}
 <div class="no">${L.length?'Chek / Nakladnoy':'Qarz to\'lovi kvitansiyasi'} <b>№ ${esc(x.no??'—')}</b></div>
 </div><div class="rt"><div>${esc(dt)}</div><img src="logo-256.jpg" alt="">${shop.phone?`<div>${esc(shop.phone)}</div>`:''}</div></div>
 ${L.length?`<div class="meta"><span>Mahsulot uchun mas'ul shaxs:</span><span>Sotuvchi: ${esc(shortName(x.by_user)||'')}</span></div>
