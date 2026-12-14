@@ -862,6 +862,7 @@ const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+LOGIN_DOMA
 const shortName=e=>String(e||'').replace(LOGIN_DOMAIN,'');
 let chan=null;
 // ---------- sotuv / chek / qarz ----------
+const SHOP_NAME='Jarqishloq Xoʻjalik Mollari doʻkoni';
 const dmy=d=>String(d||'').split('-').reverse().join('.');
 const custKey=(n,p)=>{const d=String(p||'').replace(/\D/g,'');return d.length>=7?'t'+d.slice(-9):'n'+String(n||'').trim().toLowerCase()};
 const debtOf=(key,before)=>sales.filter(x=>custKey(x.customer,x.phone)===key&&(!before||(x.ts||'')<before)).reduce((a,x)=>a+(+x.total||0)-(+x.paid||0),0);
@@ -951,7 +952,7 @@ function chekHtml(x){
   const rows=L.map((l,i)=>`<tr><td class="c">${i+1}</td><td>${esc(l.name)}</td><td class="c">${esc(fmt(l.eq))}${l.eu&&l.eu!=='dona'?' '+esc(l.eu):''}</td><td class="r">${esc(som(l.ep))}</td><td class="r">${esc(fmt(l.sum))}</td></tr>`).join('');
   return `<div class="ck">
 <div class="top"><div>
-<div class="shop">${esc(shop.name||'Ombor hisobi')}</div>${shop.addr?`<div class="addr">${esc(shop.addr)}</div>`:''}
+<div class="shop">${esc(shop.name||SHOP_NAME)}</div>${shop.addr?`<div class="addr">${esc(shop.addr)}</div>`:''}
 <div style="margin-top:8px">Xaridor: <b>${esc(x.customer||'—')}</b> ${esc(x.phone||'')}</div>
 <div class="no">${L.length?'Chek / Nakladnoy':'Qarz to\'lovi kvitansiyasi'} <b>№ ${esc(x.no??'—')}</b></div>
 </div><div class="rt"><div>${esc(dt)}</div><img src="logo-256.jpg" alt="">${shop.phone?`<div>${esc(shop.phone)}</div>`:''}</div></div>
@@ -971,7 +972,7 @@ ${x.note?`<p style="margin-top:8px">Izoh: ${esc(x.note)}</p>`:''}
 let chekId=null;
 function showChek(id){const x=sales.find(s=>s.id===id);if(!x)return;chekId=id;$('chek').innerHTML=chekHtml(x);if(!$('dChek').open)$('dChek').showModal()}
 $('cPrint').addEventListener('click',()=>{$('printArea').innerHTML=$('chek').innerHTML;const im=$('printArea').querySelector('img');const go=()=>window.print();if(im&&!im.complete){im.onload=im.onerror=go}else go()});
-$('cShop').addEventListener('click',()=>{$('shName').value=shop.name||'';$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||'';$('shErr').textContent='';$('dShop').showModal()});
+$('cShop').addEventListener('click',()=>{$('shName').value=shop.name||SHOP_NAME;$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||'';$('shErr').textContent='';$('dShop').showModal()});
 $('fShop').addEventListener('submit',async e=>{e.preventDefault();
   const v={name:$('shName').value.trim(),addr:$('shAddr').value.trim(),phone:$('shPhone').value.trim()};
   const {error}=await db.from('settings').upsert({key:'shop',value:v});
