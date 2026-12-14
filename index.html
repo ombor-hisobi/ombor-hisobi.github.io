@@ -984,7 +984,8 @@ const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+LOGIN_DOMA
 const shortName=e=>String(e||'').replace(LOGIN_DOMAIN,'');
 let chan=null;
 // ---------- sotuv / chek / qarz ----------
-const SHOP_NAME='Jarqishloq Xoʻjalik Mollari doʻkoni';
+const SHOP_NAME='Jarqishloq Xoʻjalik Mollari doʻkoni',SHOP_PHONE='+998 95 930 33 77, +998 97 288 88 45';
+const shopPhones=()=>String(shop.phone||SHOP_PHONE).split(/[,;]/).map(x=>x.trim()).filter(Boolean);
 const dmy=d=>String(d||'').split('-').reverse().join('.');
 const custKey=(n,p)=>{const d=String(p||'').replace(/\D/g,'');return d.length>=7?'t'+d.slice(-9):'n'+String(n||'').trim().toLowerCase()};
 const debtOf=(key,before)=>sales.filter(x=>custKey(x.customer,x.phone)===key&&(!before||(x.ts||'')<before)).reduce((a,x)=>a+(+x.total||0)-(+x.paid||0),0);
@@ -1099,7 +1100,7 @@ function chekHtml(x){
 <div class="shop">${esc(shop.name||SHOP_NAME)}</div>${shop.addr?`<div class="addr">${esc(shop.addr)}</div>`:''}
 ${(x.customer||x.phone)?`<div style="margin-top:8px">Xaridor: <b>${esc(x.customer||'')}</b> ${esc(x.phone||'')}</div>`:''}
 <div class="no">${L.length?'Chek / Nakladnoy':'Qarz to\'lovi kvitansiyasi'} <b>№ ${esc(x.no??'—')}</b></div>
-</div><div class="rt"><div>${esc(dt)}</div><img src="logo-256.jpg" alt="">${shop.phone?`<div>${esc(shop.phone)}</div>`:''}</div></div>
+</div><div class="rt"><div>${esc(dt)}</div><img src="logo-256.jpg" alt="">${shopPhones().map(t=>`<div>${esc(t)}</div>`).join('')}</div></div>
 ${L.length?`<div class="meta"><span>Mahsulot uchun mas'ul shaxs:</span><span>Sotuvchi: ${esc(shortName(x.by_user)||'')}</span></div>
 <table><thead><tr><th style="width:30px">№</th><th>Mahsulot nomi</th><th>Soni</th><th>Narxi</th><th>Summasi</th></tr></thead><tbody>${rows}</tbody></table>`:''}
 <div class="sum">
@@ -1121,7 +1122,7 @@ function tkHtml(x){
   const r=(a,b,c='')=>`<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`;
   return `<div class="tk">
 <div class="c shop">${esc(shop.name||SHOP_NAME)}</div>
-${shop.addr?`<div class="c sm">${esc(shop.addr)}</div>`:''}${shop.phone?`<div class="c sm">Tel: ${esc(shop.phone)}</div>`:''}
+${shop.addr?`<div class="c sm">${esc(shop.addr)}</div>`:''}${shopPhones().map(t=>`<div class="c sm">Tel: ${esc(t)}</div>`).join('')}
 <hr><div class="c no">${L.length?'CHEK':'TO\'LOV'} № ${esc(x.no??'—')}</div>
 <div class="c sm">${esc(dt)}</div>
 ${x.by_user?`<div class="c sm">Sotuvchi: ${esc(shortName(x.by_user))}</div>`:''}
@@ -1154,7 +1155,7 @@ $('cPrint').addEventListener('click',()=>{const x=sales.find(s=>s.id===chekId);i
     const h=Math.ceil(pa.getBoundingClientRect().height*25.4/96)+4;pa.style.display='';pa.style.position='';pa.style.left='';pa.style.width='';
     pageCss(`@page{size:${W}mm ${Math.max(h,60)}mm;margin:0}@media print{body>#printArea{width:${W}mm}}`)}
   const im=pa.querySelector('img');const go=()=>window.print();if(im&&!im.complete){im.onload=im.onerror=go}else go()});
-$('cShop').addEventListener('click',()=>{$('shName').value=shop.name||SHOP_NAME;$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||'';$('shErr').textContent='';$('dShop').showModal()});
+$('cShop').addEventListener('click',()=>{$('shName').value=shop.name||SHOP_NAME;$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||SHOP_PHONE;$('shErr').textContent='';$('dShop').showModal()});
 $('fShop').addEventListener('submit',async e=>{e.preventDefault();
   const v={name:$('shName').value.trim(),addr:$('shAddr').value.trim(),phone:$('shPhone').value.trim()};
   const {error}=await db.from('settings').upsert({key:'shop',value:v});
