@@ -160,23 +160,38 @@ table.lines .x{min-height:34px;min-width:34px;padding:0;color:var(--red)}
 .debt .d b{color:var(--red)}
 .chekwrap{display:grid;gap:12px;padding:14px}
 #printArea{display:none}
-.tk{width:var(--pw,48mm);margin:0 auto;padding:2mm 0 12mm;font:600 14px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tk{width:var(--pw,48mm);margin:0 auto;padding:2mm 0 12mm;font:600 13.5px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tk *{color:#000!important}
 .tk .c{text-align:center}
-.tk .shop{font-size:16.5px;font-weight:900;line-height:1.2;text-transform:uppercase}
-.tk .sm{font-size:12.5px;font-weight:600}
-.tk .no{font-size:17px;font-weight:900;margin-top:4px}
-.tk hr{border:0;border-top:2px dashed #000;margin:6px 0}
-.tk .it{margin:5px 0}
-.tk .it .n{font-weight:800;font-size:14.5px;word-break:break-word}
-.tk .it .q{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:14px}
-.tk .it .q b{font-weight:900;margin-inline-start:auto}
-.tk .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:3px 0;font-size:14px}
-.tk .row>span:last-child{margin-inline-start:auto;white-space:nowrap}
-.tk .it .q b{white-space:nowrap}
-.tk .tot{font-size:20px;font-weight:900;margin:4px 0}
-.tk .big{font-size:16px;font-weight:900}
-.tk .thx{margin-top:8px;font-size:14px;font-weight:800}
+.tk .lg{display:block;width:17mm;height:17mm;margin:0 auto 4px;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.4)}
+.tk .shop{font-size:16px;font-weight:900;line-height:1.15;text-transform:uppercase;letter-spacing:.3px}
+.tk .sub{font-size:10.5px;font-weight:700;letter-spacing:.5px;margin-top:2px;white-space:nowrap}
+.tk .sm{font-size:12px;font-weight:600}
+.tk .inv,.tk .inv *{background:#000;color:#fff!important}
+.tk .band{margin:7px 0 5px;padding:3px 0;text-align:center;font-size:13px;font-weight:900;letter-spacing:3px}
+.tk .dash{border:0;border-top:1.5px dashed #000;margin:6px 0}
+.tk .dbl{border:0;border-top:4px double #000;margin:7px 0}
+.tk .stars{text-align:center;font-size:11px;letter-spacing:3px;margin:4px 0;font-weight:900}
+.tk .kv{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;margin:1px 0}
+.tk .kv b{font-weight:900;text-align:right}
+.tk .it{padding:4px 0;border-bottom:1px dotted #000}
+.tk .it:last-of-type{border-bottom:0}
+.tk .it .n{font-weight:800;font-size:14px;word-break:break-word}
+.tk .it .n i{font-style:normal;font-weight:900;margin-inline-end:3px}
+.tk .it .q{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:13px}
+.tk .it .q b{font-weight:900;margin-inline-start:auto;white-space:nowrap}
+.tk .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:3px 0;font-size:13.5px}
+.tk .row>span:last-child{margin-inline-start:auto;white-space:nowrap;font-weight:800}
+.tk .totb{margin:6px 0;padding:6px 6px;border-radius:3px}
+.tk .totb .l{font-size:12px;font-weight:800;letter-spacing:2px}
+.tk .totb .v{font-size:23px;font-weight:900;line-height:1.1;white-space:nowrap}
+.tk .debt{border:2px solid #000;border-radius:4px;padding:3px 6px;margin:6px 0}
+.tk .debt .row{margin:2px 0}
+.tk .big{font-size:15px;font-weight:900}
+.tk .bar{display:flex;justify-content:center;align-items:stretch;height:11mm;gap:0;margin:8px auto 2px;width:88%}
+.tk .bar i{display:block;background:#000}
+.tk .thx{margin-top:6px;font-size:15px;font-weight:900}
+.tk .mini{font-size:11px;font-weight:600;margin-top:2px}
 .tkprev{background:#fff;border-radius:8px;padding:10px 6px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:max-content;max-width:100%;margin:0 auto;overflow:auto}
 .paper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
 .paper button{min-height:38px;padding:0 12px}
@@ -1118,24 +1133,35 @@ function tkHtml(x){
   const key=custKey(x.customer,x.phone),old=(x.customer||x.phone)?debtOf(key,x.ts||''):0;
   const debt=(+x.total||0)-(+x.paid||0),all=old+debt,L=x.lines||[];
   const d=new Date(x.ts||x.date),p2=n=>String(n).padStart(2,'0');
-  const dt=isNaN(d)?dmy(x.date):p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+  const day=isNaN(d)?dmy(x.date):p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();
+  const tm=isNaN(d)?'':p2(d.getHours())+':'+p2(d.getMinutes());
   const r=(a,b,c='')=>`<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`;
+  const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+  // chek raqamidan bezak shtrix (skaner uchun emas)
+  const code=String(x.no??0).padStart(6,'0')+day.replace(/\D/g,'');
+  let bars='';for(let i=0;i<code.length;i++){const n=+code[i]||0;bars+=`<i style="width:${1+(n%3)}px;margin-right:${1+((n+i)%2)}px"></i><i style="width:${1+((n+1)%2)}px;margin-right:${1+(n%3)}px"></i>`}
   return `<div class="tk">
+<img class="lg" src="logo-256.jpg" alt="">
 <div class="c shop">${esc(shop.name||SHOP_NAME)}</div>
-${shop.addr?`<div class="c sm">${esc(shop.addr)}</div>`:''}${shopPhones().map(t=>`<div class="c sm">Tel: ${esc(t)}</div>`).join('')}
-<hr><div class="c no">${L.length?'CHEK':'TO\'LOV'} № ${esc(x.no??'—')}</div>
-<div class="c sm">${esc(dt)}</div>
-${x.by_user?`<div class="c sm">Sotuvchi: ${esc(shortName(x.by_user))}</div>`:''}
-${(x.customer||x.phone)?`<div class="c sm">Xaridor: ${esc(x.customer||'')} ${esc(x.phone||'')}</div>`:''}
-<hr>
-${L.map((l,i)=>`<div class="it"><div class="n">${i+1}. ${esc(l.name)}</div><div class="q"><span>${esc(fmt(l.eq))} ${esc(l.eu||'')} × ${esc(fmt(l.ep))}</span><b>${esc(fmt(l.sum))}</b></div></div>`).join('')}
-${L.length?'<hr>'+r('JAMI:',esc(som(x.total)),'tot'):''}
-${r('To\'landi'+(+x.paid>0?' ('+(PT[x.pay]||'Naqd').toLowerCase()+')':'')+':',esc(som(x.paid)))}
-${debt>0.5?r('Qarzga:',esc(som(debt)),'big'):''}
-${Math.abs(old)>0.5?r('Eski qarz:',esc(som(old))):''}
-${(Math.abs(old)>0.5||debt>0.5)?r('JAMI QARZI:',esc(som(Math.max(all,0))),'big'):''}
+<div class="c sub">QURILISH · SANTEXNIKA · XOʻJALIK</div>
+${shop.addr?`<div class="c sm">${esc(shop.addr)}</div>`:''}${shopPhones().map(t=>`<div class="c sm">☎ ${esc(t)}</div>`).join('')}
+<div class="band inv">${L.length?'SAVDO CHEKI':'TOʻLOV KVITANSIYASI'}</div>
+${kv('Chek №',esc(x.no??'—'))}${kv('Sana',esc(day))}${tm?kv('Vaqt',esc(tm)):''}
+${x.by_user?kv('Sotuvchi',esc(shortName(x.by_user))):''}
+${(x.customer||x.phone)?kv('Xaridor',esc([x.customer,x.phone].filter(Boolean).join(' '))):''}
+${L.length?`<hr class="dash">
+${L.map((l,i)=>`<div class="it"><div class="n"><i>${i+1}.</i>${esc(l.name)}</div><div class="q"><span>${esc(fmt(l.eq))} ${esc(l.eu||'')} × ${esc(fmt(l.ep))}</span><b>${esc(fmt(l.sum))}</b></div></div>`).join('')}
+<hr class="dash">${kv('Mahsulotlar soni',L.length+' xil')}
+<div class="totb inv"><div class="row" style="margin:0;align-items:baseline"><span class="l">JAMI</span><span class="v">${esc(som(x.total))}</span></div></div>`:'<hr class="dash">'}
+${r('Toʻlandi'+(+x.paid>0?' · '+(PT[x.pay]||'Naqd').toLowerCase():''),esc(som(x.paid)))}
+${(debt>0.5||Math.abs(old)>0.5)?`<div class="debt">${debt>0.5?r('Qarzga yozildi',esc(som(debt))):''}${Math.abs(old)>0.5?r('Eski qarz',esc(som(old))):''}${r('JAMI QARZI',esc(som(Math.max(all,0))),'big')}</div>`:''}
 ${x.note&&L.length?`<div class="sm" style="margin-top:4px">Izoh: ${esc(x.note)}</div>`:''}
-<hr><div class="c thx">Xaridingiz uchun rahmat!</div>
+<hr class="dbl">
+<div class="c thx">Xaridingiz uchun rahmat!</div>
+<div class="c mini">Yana kutib qolamiz 🙂</div>
+<div class="bar">${bars}</div>
+<div class="c mini">${esc(code)}</div>
+<div class="stars">* * * * * * * * *</div>
 </div>`;
 }
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
