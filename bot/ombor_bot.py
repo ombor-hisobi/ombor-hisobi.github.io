@@ -14,6 +14,20 @@ CHAT = os.environ["TELEGRAM_CHAT_ID"].strip()
 SB_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
 TZ = datetime.timezone(datetime.timedelta(hours=5))  # Toshkent vaqti
+HEADERS = {"apikey": SB_KEY, "Content-Type": "application/json",
+           "Prefer": "resolution=merge-duplicates,return=minimal"}
+if SB_KEY.startswith("eyJ"):  # eski (legacy) JWT kalit; yangi sb_secret_ kalitga faqat apikey kerak
+    HEADERS["Authorization"] = f"Bearer {SB_KEY}"
+print("Kalit turi:", "legacy service_role" if SB_KEY.startswith("eyJ") else
+      "sb_secret" if SB_KEY.startswith("sb_secret_") else
+      "sb_publishable (NOTO'G'RI)" if SB_KEY.startswith("sb_publishable_") else "noma'lum", "| uzunligi:", len(SB_KEY))
+if SB_KEY.startswith("eyJ"):
+    try:
+        import base64
+        p = SB_KEY.split(".")[1]
+        print("JWT role:", json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))).get("role"))
+    except Exception:
+        print("JWT o'qilmadi (kalit noto'liq nusxalangan bo'lishi mumkin)")
 
 
 def today():
@@ -24,8 +38,7 @@ def sb(path, method="GET", body=None):
     req = urllib.request.Request(
         f"{SB_URL}/rest/v1/{path}", method=method,
         data=json.dumps(body).encode() if body is not None else None,
-        headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}", "Content-Type": "application/json",
-                 "Prefer": "resolution=merge-duplicates,return=minimal"})
+        headers=HEADERS)
     with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
         return json.loads(raw) if raw else None
