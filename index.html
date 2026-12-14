@@ -91,8 +91,8 @@ body.out header,body.out main,body.out #alert{display:none}
 <body class="out">
 <section id="login"><form id="fLogin">
   <h1>Ombor hisobi</h1>
-  <p class="sub" style="margin:0">Kirish uchun email va parolingizni yozing. Login va parolni administrator beradi.</p>
-  <label>Email<input id="lEmail" type="email" autocomplete="username" required></label>
+  <p class="sub" style="margin:0">Kirish uchun login va parolingizni yozing. Login va parolni administrator beradi.</p>
+  <label>Login<input id="lEmail" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
   <label>Parol<input id="lPass" type="password" autocomplete="current-password" required></label>
   <p class="err" id="lErr"></p>
   <button class="p" type="submit">Kirish</button>
@@ -243,7 +243,7 @@ async function refresh(){
   busy=(async()=>{
     try{
       const [i,m]=await Promise.all([fetchAll('items'),fetchAll('moves')]);
-      items=i;moves=m.map(x=>({...x,by:x.by_user}));loaded={i:true,m:true};
+      items=i;moves=m.map(x=>({...x,by:shortName(x.by_user)}));loaded={i:true,m:true};
       $('status').textContent='Yangilandi: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
       render();
     }catch(e){$('status').textContent='Bazadan o\'qishda xato: '+(e.message||e)}
@@ -488,13 +488,17 @@ document.addEventListener('click',e=>{
 });
 
 // ---------- start: login ----------
+// Login oddiy so'z yoki raqam bo'lishi mumkin: Supabase'da u LOGIN@ombor.local email sifatida saqlanadi.
+const LOGIN_DOMAIN='@ombor.local';
+const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+LOGIN_DOMAIN};
+const shortName=e=>String(e||'').replace(LOGIN_DOMAIN,'');
 let chan=null;
 function showApp(session){
   const inn=!!session;
   document.body.classList.toggle('out',!inn);
   $('login').hidden=inn;
   if(inn){
-    $('who').textContent=session.user.email||'';
+    $('who').textContent=shortName(session.user.email);
     if(!chan){
       refresh();
       chan=db.channel('ombor').on('postgres_changes',{event:'*',schema:'public',table:'items'},()=>refresh())
@@ -518,8 +522,8 @@ if(!window.supabase||!SUPABASE_URL||!SUPABASE_KEY){
 $('fLogin').addEventListener('submit',async e=>{
   e.preventDefault();if(!db)return;
   $('lErr').textContent='Tekshirilmoqda…';
-  const {error}=await db.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
-  $('lErr').textContent=error?(/invalid/i.test(error.message)?'Email yoki parol noto\'g\'ri':'Xato: '+error.message):'';
+  const {error}=await db.auth.signInWithPassword({email:toEmail($('lEmail').value),password:$('lPass').value});
+  $('lErr').textContent=error?(/invalid/i.test(error.message)?'Login yoki parol noto\'g\'ri':'Xato: '+error.message):'';
   if(!error)$('lPass').value='';
 });
 $('bOut2').addEventListener('click',()=>db&&db.auth.signOut());

@@ -12,7 +12,11 @@ Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar log
 
 1. **Supabase** → New project → SQL Editor → `supabase.sql` ni ishga tushiring.
 2. Supabase → Authentication → Sign In / Providers → Email: **"Allow new users to sign up" ni o'chiring** (begona ro'yxatdan o'tmasin).
-3. Supabase → Authentication → Users → **Add user** — har bir xodimga email va parol bering ("Auto Confirm User" belgilansin).
+3. Supabase → Authentication → Users → **Add user → Create new user** — har bir xodim uchun:
+   - Email: `LOGIN@ombor.local` (masalan login `972888845` bo'lsa → `972888845@ombor.local`)
+   - Password: xodimning paroli
+   - "Auto Confirm User" belgilangan bo'lsin.
+   Xodim saytda faqat `LOGIN` va parolni yozadi.
 4. Supabase → Project Settings → API: `Project URL` va `anon public` kalitni `index.html` boshidagi `SUPABASE_URL` / `SUPABASE_KEY` ga yozing.
 5. GitHub → repo → Settings → Pages → Source: *Deploy from a branch*, `main` / `(root)`.
 6. GitHub → repo → Settings → Secrets and variables → Actions → **New repository secret**:
