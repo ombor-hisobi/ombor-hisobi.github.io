@@ -1,0 +1,38 @@
+name: Telegram hisobot
+
+on:
+  schedule:
+    - cron: "0 2 * * *"            # 07:00 Toshkent — kunlik hisobot
+    - cron: "0 4,7,10,13 * * *"    # 09, 12, 15, 18 Toshkent — kam qolganlar
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily, alert yoki test"
+        default: "test"
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Yuborish
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          EVENT: ${{ github.event_name }}
+          SCHED: ${{ github.event.schedule }}
+          MODE_IN: ${{ github.event.inputs.mode }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            MODE="$MODE_IN"
+          elif [ "$SCHED" = "0 2 * * *" ]; then
+            MODE=daily
+          else
+            MODE=alert
+          fi
+          python bot/ombor_bot.py "$MODE"
