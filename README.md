@@ -25,3 +25,10 @@ Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar log
 7. GitHub → Actions → *Telegram hisobot* → Run workflow → `test`.
 
 Eslatma: GitHub 60 kun davomida repoda hech qanday o'zgarish bo'lmasa, rejalashtirilgan ishlarni to'xtatadi — Actions sahifasida qayta yoqish kifoya.
+
+## Kam qolganda darhol Telegram xabari
+
+`telegram_trigger.sql` bazaga trigger qo'shadi: chiqim saqlanib, mahsulot qoldig'i
+«Nechta qolganda xabar bersin» chegarasiga tushishi bilan Telegramga darhol xabar ketadi
+(har bir mahsulot uchun bir marta; to'ldirilib, yana kamaysa — qayta).
+Token Supabase **Vault**'da `telegram_token` nomi bilan saqlanadi (kodda yo'q).
