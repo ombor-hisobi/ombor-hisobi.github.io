@@ -160,6 +160,27 @@ table.lines .x{min-height:34px;min-width:34px;padding:0;color:var(--red)}
 .debt .d b{color:var(--red)}
 .chekwrap{display:grid;gap:12px;padding:14px}
 #printArea{display:none}
+.tk{width:var(--pw,48mm);margin:0 auto;padding:2mm 0 12mm;font:600 14px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tk *{color:#000!important}
+.tk .c{text-align:center}
+.tk .shop{font-size:16.5px;font-weight:900;line-height:1.2;text-transform:uppercase}
+.tk .sm{font-size:12.5px;font-weight:600}
+.tk .no{font-size:17px;font-weight:900;margin-top:4px}
+.tk hr{border:0;border-top:2px dashed #000;margin:6px 0}
+.tk .it{margin:5px 0}
+.tk .it .n{font-weight:800;font-size:14.5px;word-break:break-word}
+.tk .it .q{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:14px}
+.tk .it .q b{font-weight:900;margin-inline-start:auto}
+.tk .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:3px 0;font-size:14px}
+.tk .row>span:last-child{margin-inline-start:auto;white-space:nowrap}
+.tk .it .q b{white-space:nowrap}
+.tk .tot{font-size:20px;font-weight:900;margin:4px 0}
+.tk .big{font-size:16px;font-weight:900}
+.tk .thx{margin-top:8px;font-size:14px;font-weight:800}
+.tkprev{background:#fff;border-radius:8px;padding:10px 6px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:max-content;max-width:100%;margin:0 auto;overflow:auto}
+.paper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
+.paper button{min-height:38px;padding:0 12px}
+.paper button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
 .ck{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;padding:18px 20px;border-radius:8px}
 .ck .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
 .ck .shop{font-size:15px;font-weight:700;text-transform:uppercase}
@@ -179,7 +200,6 @@ table.lines .x{min-height:34px;min-width:34px;padding:0;color:var(--red)}
 .ck .sum .grey{background:#eef1f3;padding:2px 6px;margin:0 -6px}
 .ck .sign{display:flex;justify-content:space-between;margin-top:28px;font-size:11.5px;color:#333}
 @media print{
-  @page{size:A4;margin:12mm}
   body>*{display:none!important}
   body>#printArea{display:block!important}
   #printArea .ck{padding:0}
@@ -457,7 +477,8 @@ body.out header,body.out main,body.out #alert{display:none!important}
 
 <dialog id="dChek" class="wide"><div class="chekwrap">
   <div id="chek"></div>
-  <div class="acts noprint"><button class="p" id="cPrint">🖨 Chop etish / PDF</button><button id="cShop">Do'kon ma'lumotlari</button><button data-close>Yopish</button></div>
+  <div class="paper noprint" id="cPaper" role="group" aria-label="Qog'oz"><span>Qog'oz:</span><button data-pw="58">58 mm</button><button data-pw="80">80 mm</button><button data-pw="a4">A4 / PDF</button></div>
+  <div class="acts noprint"><button class="p" id="cPrint">🖨 Chop etish</button><button id="cShop">Do'kon ma'lumotlari</button><button data-close>Yopish</button></div>
 </div></dialog>
 
 <dialog id="dShop"><form id="fShop">
@@ -1092,9 +1113,47 @@ ${x.note?`<p style="margin-top:8px">Izoh: ${esc(x.note)}</p>`:''}
 <div class="sign"><span>Topshirdi: ______________</span><span>Qabul qildi: ______________</span></div>
 </div>`;
 }
+function tkHtml(x){
+  const key=custKey(x.customer,x.phone),old=(x.customer||x.phone)?debtOf(key,x.ts||''):0;
+  const debt=(+x.total||0)-(+x.paid||0),all=old+debt,L=x.lines||[];
+  const d=new Date(x.ts||x.date),p2=n=>String(n).padStart(2,'0');
+  const dt=isNaN(d)?dmy(x.date):p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+  const r=(a,b,c='')=>`<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`;
+  return `<div class="tk">
+<div class="c shop">${esc(shop.name||SHOP_NAME)}</div>
+${shop.addr?`<div class="c sm">${esc(shop.addr)}</div>`:''}${shop.phone?`<div class="c sm">Tel: ${esc(shop.phone)}</div>`:''}
+<hr><div class="c no">${L.length?'CHEK':'TO\'LOV'} № ${esc(x.no??'—')}</div>
+<div class="c sm">${esc(dt)}</div>
+${x.by_user?`<div class="c sm">Sotuvchi: ${esc(shortName(x.by_user))}</div>`:''}
+${(x.customer||x.phone)?`<div class="c sm">Xaridor: ${esc(x.customer||'')} ${esc(x.phone||'')}</div>`:''}
+<hr>
+${L.map((l,i)=>`<div class="it"><div class="n">${i+1}. ${esc(l.name)}</div><div class="q"><span>${esc(fmt(l.eq))} ${esc(l.eu||'')} × ${esc(fmt(l.ep))}</span><b>${esc(fmt(l.sum))}</b></div></div>`).join('')}
+${L.length?'<hr>'+r('JAMI:',esc(som(x.total)),'tot'):''}
+${r('To\'landi'+(+x.paid>0?' ('+(PT[x.pay]||'Naqd').toLowerCase()+')':'')+':',esc(som(x.paid)))}
+${debt>0.5?r('Qarzga:',esc(som(debt)),'big'):''}
+${Math.abs(old)>0.5?r('Eski qarz:',esc(som(old))):''}
+${(Math.abs(old)>0.5||debt>0.5)?r('JAMI QARZI:',esc(som(Math.max(all,0))),'big'):''}
+${x.note&&L.length?`<div class="sm" style="margin-top:4px">Izoh: ${esc(x.note)}</div>`:''}
+<hr><div class="c thx">Xaridingiz uchun rahmat!</div>
+</div>`;
+}
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let paper=LS.get('ckPaper')||'58';
+function paperUI(){for(const b of $('cPaper').querySelectorAll('[data-pw]'))b.setAttribute('aria-pressed',String(b.dataset.pw===paper))}
+$('cPaper').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;paper=b.dataset.pw;LS.set('ckPaper',paper);if(chekId)showChek(chekId)});
+function pageCss(css){let st=document.getElementById('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}st.textContent=css}
 let chekId=null;
-function showChek(id){const x=sales.find(s=>s.id===id);if(!x)return;chekId=id;$('chek').innerHTML=chekHtml(x);if(!$('dChek').open)$('dChek').showModal()}
-$('cPrint').addEventListener('click',()=>{$('printArea').innerHTML=$('chek').innerHTML;const im=$('printArea').querySelector('img');const go=()=>window.print();if(im&&!im.complete){im.onload=im.onerror=go}else go()});
+function showChek(id){const x=sales.find(s=>s.id===id);if(!x)return;chekId=id;paperUI();
+  if(paper==='a4')$('chek').innerHTML=chekHtml(x);
+  else $('chek').innerHTML=`<div class="tkprev" style="--pw:${paper==='80'?'72mm':'48mm'}">${tkHtml(x)}</div>`;
+  if(!$('dChek').open)$('dChek').showModal()}
+$('cPrint').addEventListener('click',()=>{const x=sales.find(s=>s.id===chekId);if(!x)return;const pa=$('printArea');
+  if(paper==='a4'){pa.style.cssText='';pa.innerHTML=chekHtml(x);pageCss('@page{size:A4;margin:12mm}')}
+  else{const W=paper==='80'?80:58,C=paper==='80'?72:48;pa.innerHTML=tkHtml(x);pa.style.cssText=`--pw:${C}mm`;
+    pa.style.display='block';pa.style.position='absolute';pa.style.left='-9999px';pa.style.width=W+'mm';
+    const h=Math.ceil(pa.getBoundingClientRect().height*25.4/96)+4;pa.style.display='';pa.style.position='';pa.style.left='';pa.style.width='';
+    pageCss(`@page{size:${W}mm ${Math.max(h,60)}mm;margin:0}@media print{body>#printArea{width:${W}mm}}`)}
+  const im=pa.querySelector('img');const go=()=>window.print();if(im&&!im.complete){im.onload=im.onerror=go}else go()});
 $('cShop').addEventListener('click',()=>{$('shName').value=shop.name||SHOP_NAME;$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||'';$('shErr').textContent='';$('dShop').showModal()});
 $('fShop').addEventListener('submit',async e=>{e.preventDefault();
   const v={name:$('shName').value.trim(),addr:$('shAddr').value.trim(),phone:$('shPhone').value.trim()};
