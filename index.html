@@ -6,6 +6,10 @@
 <title>Ombor hisobi</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ombor">
 <meta name="theme-color" content="#143928">
 <meta name="claude:search" content="Ombor (sklad) hisobi: mahsulotlar kirimi va chiqimi, qoldiq, kirim narxi va ombordagi tovar qiymati. Har bir mahsulotga minimal qoldiq belgilanadi, kam qolganda sahifa ogohlantiradi. Qishloq xo'jaligi kategoriyalari (urug'lik, o'g'it, pestitsid, yoqilg'i, yem, hosil). Mahsulot rasmi, kg/qop/dona kabi birliklar va Telegramga yuboriladigan hisobot bor. Oq fon, sariq urg'u, jadval va harakatlar tarixi. Inventory, stock control, warehouse tracker.">
 <script>
@@ -264,7 +268,8 @@ body.out header,body.out main,body.out #alert{display:none!important}
 <header><div class="wrap">
   <div class="brand"><img class="logo" src="logo-256.jpg" alt="" width="52" height="52"><div><h1>Ombor hisobi</h1><p class="sub" id="status">Ma'lumotlar yuklanmoqda…</p></div></div>
   <div class="acts">
-    <button class="p sale" id="bSale">🧾 Sotuv</button>
+    <button id="bInstall" hidden>📲 Ilovani o'rnatish</button>
+<button class="p sale" id="bSale">🧾 Sotuv</button>
     <button class="p" id="bIn">+ Kirim</button>
     <button id="bOut">− Chiqim</button>
     <button id="bNew">Yangi mahsulot</button>
@@ -1227,6 +1232,13 @@ function buildXlsx(){
   for(const m of moves.slice().sort((a,b)=>((a.date||'')+(a.ts||'')).localeCompare((b.date||'')+(b.ts||'')))){const it=items.find(i=>i.id===m.item);sh6.push([dmy(m.date),it?it.name:'?',m.type==='in'?'Kirim':'Chiqim',r2(+m.qty||0),it?it.unit:'',r2(+m.price||0),r2((+m.qty||0)*(+m.price||0)),m.note||''])}
   return xlsx([{name:'Qoldiqlar',rows:sh1,bold:[sh1.length-1]},{name:'Kategoriyalar',rows:sh2},{name:'Sotuvlar (mahsulot)',rows:sh3},{name:'Cheklar',rows:sh4},{name:'Qarzdorlar',rows:sh5},{name:'Kirim-chiqim',rows:sh6}])}
 $('uXls').addEventListener('click',()=>{try{const b=buildXlsx(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ombor_'+today()+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Excel fayl yuklandi')}catch(e){toast('Excel xatosi: '+(e.message||e),true)}});
+
+// ---------- ilova (PWA) ----------
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false});
+$('bInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice;instEv=null;$('bInstall').hidden=true;if(r.outcome==='accepted')toast('Ilova telefonga o\'rnatildi')});
+addEventListener('appinstalled',()=>{$('bInstall').hidden=true});
 
 function showApp(session){
   const inn=!!session;
