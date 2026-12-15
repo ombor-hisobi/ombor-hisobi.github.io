@@ -691,11 +691,24 @@ async function refresh(){
       const [i,m,sl,st]=await Promise.all([fetchAll('items'),fetchAll('moves'),fetchAll('sales').catch(()=>[]),db.from('settings').select('*').then(r=>r.data||[],()=>[])]);
       items=i;moves=m.map(x=>({...x,by:shortName(x.by_user)}));sales=sl;shop=(st.find(x=>x.key==='shop')||{}).value||{};loaded={i:true,m:true};
       $('status').textContent='Yangilandi: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-      render();
-    }catch(e){$('status').textContent='Bazadan o\'qishda xato: '+(e.message||e)}
+      render();return true;
+    }catch(e){$('status').textContent='Bazadan o\'qishda xato: '+(e.message||e);return false}
     finally{busy=null}
   })();
   return busy;
+}
+
+// Mahsulotlar hali yuklanmagan bo'lsa kutadi, keyin so'ralgan oynani ochadi
+let waitItems=null;
+async function whenItems(go){
+  const first=!waitItems;waitItems=go;if(!first)return;
+  toast('⏳ Mahsulotlar yuklanmoqda, biroz kuting…');
+  let ok=false;
+  try{ok=await refresh();if(ok&&!items.length)ok=await refresh()}catch(e){}
+  const f=waitItems;waitItems=null;
+  if(document.body.classList.contains('out'))return;
+  if(items.length){if(!document.querySelector('dialog[open]'))f()}
+  else toast(ok?'Omborda mahsulot yo\'q. Avval «Yangi mahsulot» orqali qo\'shing':'Mahsulotlar yuklanmadi. Internetni tekshirib, qayta bosing',true);
 }
 
 // ---------- calculations ----------
@@ -890,7 +903,8 @@ function fillUnits(){
 }
 const factor=()=>{const it=items.find(i=>i.id===$('mItem').value);return it&&it.pack&&$('mUnit').value===it.pack?+it.size:1};
 function openMove(t,id){
-  if(!items.length){toast('Avval mahsulot qo\'shing');openItem();return}
+  if(!items.length)return whenItems(()=>openMove(t,id));
+  if($('dMove').open)return;
   $('mFind').value='';$('mQty').value='';$('mPrice').value='';$('mNote').value='';$('mDate').value=today();$('mErr').textContent='';
   $('mMore').open=false;
   setType(t);
@@ -1051,7 +1065,8 @@ const custKey=(n,p)=>{const d=String(p||'').replace(/\D/g,'');return d.length>=7
 const debtOf=(key,before)=>sales.filter(x=>custKey(x.customer,x.phone)===key&&(!before||(x.ts||'')<before)).reduce((a,x)=>a+(+x.total||0)-(+x.paid||0),0);
 const lf=l=>{const it=items.find(i=>i.id===l.item);return it&&it.pack&&l.eu===it.pack?(+it.size||1):1};
 function openSale(preId){
-  if(!items.length){toast('Avval mahsulot qo\'shing');openItem();return}
+  if(!items.length)return whenItems(()=>openSale(preId));
+  if($('dSale').open)return;
   saleLines=[];paidTouched=false;
   ['sCust','sPhone','sFind','sNote','sPaid'].forEach(k=>$(k).value='');$('sDate').value=today();$('sErr').textContent='';
   const seen={};
