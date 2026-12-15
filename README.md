@@ -4,9 +4,7 @@ Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar log
 
 - **Sayt:** GitHub Pages (`index.html`)
 - **Baza, login, rasmlar:** Supabase (`supabase.sql`)
-- **Telegram hisobot:** GitHub Actions (`.github/workflows/telegram.yml`, `bot/ombor_bot.py`)
-  - har kuni 07:00 (Toshkent) — kunlik hisobot
-  - 09:00, 12:00, 15:00, 18:00 — yangi kam qolgan mahsulotlar
+- **Telegram hisobot:** Supabase pg_cron (`kunlik_hisobot.sql`): 07:00 tugagan/kam qolgan tovarlar, 21:00 kassa. GitHub Actions faqat qo'lda ishga tushirish uchun
 
 ## Sozlash
 
@@ -24,7 +22,6 @@ Qishloq xo'jaligi ombori uchun kirim-chiqim, qoldiq va narx hisobi. Xodimlar log
    - **Variables**: `TELEGRAM_CHAT_ID` (hisobot boradigan chat), `SUPABASE_URL` (Project URL)
 7. GitHub → Actions → *Telegram hisobot* → Run workflow → `test`.
 
-Eslatma: GitHub 60 kun davomida repoda hech qanday o'zgarish bo'lmasa, rejalashtirilgan ishlarni to'xtatadi — Actions sahifasida qayta yoqish kifoya.
 
 ## Kam qolganda darhol Telegram xabari
 

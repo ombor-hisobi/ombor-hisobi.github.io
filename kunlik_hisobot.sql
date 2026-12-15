@@ -1,4 +1,5 @@
--- Har kuni 07:00 (Toshkent) Telegram hisoboti: bazaning o'zi yuboradi (pg_cron + pg_net).
+-- Telegram hisobotlari (Toshkent vaqti), bazaning o'zi yuboradi (pg_cron + pg_net):
+--   07:00 tugagan va kam qolgan tovarlar; 21:00 bugungi kassa.
 -- Oldin telegram_trigger.sql bajarilgan bo'lishi kerak (ombor_tg_send va Vault'dagi token).
 create extension if not exists pg_cron;
 
@@ -18,60 +19,79 @@ from items i cross join lateral (
   from moves m where m.item=i.id) t;
 revoke all on public.ombor_stat from public, anon, authenticated;
 
-create or replace function public.ombor_tg_report() returns text
+-- 07:00: nima tugagan, nima kam qolgan
+create or replace function public.ombor_tg_morning() returns text
 language plpgsql security definer set search_path = public as $$
-declare d date := (now() at time zone 'Asia/Tashkent')::date; y text; o text; t text; n int; k record; v_cost numeric; r record;
+declare o text; t text; n int; c int;
 begin
-  y := (d-1)::text;
-  o := '📦 DOʻKON HISOBOTI'||chr(10)||'Sana: '||to_char(d,'DD.MM.YYYY')||chr(10);
-  select count(*), string_agg('• '||name||' — '||ombor_f(lft)||' '||unit||ombor_p(pack,size,lft)||' (min '||ombor_f(mn)||')', chr(10) order by lower(name))
-    into n, t from ombor_stat where low;
-  if n>0 then o := o||chr(10)||'⚠️ KAM QOLGAN ('||n||'):'||chr(10)||t||chr(10); end if;
-  select string_agg('• '||s.name||': '||concat_ws(', ',
-           case when a.i>0 then 'kirim +'||ombor_f(a.i)||' '||s.unit||' ('||ombor_s(a.s)||')' end,
-           case when a.o>0 then 'chiqim −'||ombor_f(a.o)||' '||s.unit end), chr(10) order by lower(s.name))
-    into t from ombor_stat s join (select item, sum(qty) filter (where type='in') i, sum(qty) filter (where type<>'in') o,
-           sum(qty*coalesce(price,0)) filter (where type='in') s from moves where date::text=y group by item) a on a.item=s.id;
-  o := o||chr(10)||'🔄 KECHAGI HARAKATLAR ('||to_char(d-1,'DD.MM.YYYY')||'):'||chr(10)||coalesce(t,'Harakat bo''lmagan')||chr(10)
-    ||'Kirim summasi: '||ombor_s((select sum(qty*coalesce(price,0)) from moves where date::text=y and type='in'))||chr(10);
+  o := '📦 OMBOR HOLATI'||chr(10)||'Sana: '||to_char(now() at time zone 'Asia/Tashkent','DD.MM.YYYY')||chr(10);
+  select count(*), string_agg('• '||name, chr(10) order by lower(name)) into n, t from ombor_stat where lft<=0;
+  if n>0 then o := o||chr(10)||'❌ TUGAGAN ('||n||'):'||chr(10)||t||chr(10); end if;
+  select count(*), string_agg('• '||name||' — '||ombor_f(lft)||' '||unit||ombor_p(pack,size,lft)||' (chegara '||ombor_f(mn)||')', chr(10) order by lower(name))
+    into c, t from ombor_stat where low and lft>0;
+  if c>0 then o := o||chr(10)||'⚠️ KAM QOLGAN ('||c||'):'||chr(10)||t||chr(10); end if;
+  if n+c=0 then o := o||chr(10)||'✅ Tugagan yoki kam qolgan tovar yo''q'||chr(10); end if;
+  return o;
+end $$;
+
+-- 21:00: bugungi kassa
+create or replace function public.ombor_tg_evening() returns text
+language plpgsql security definer set search_path = public as $$
+declare d date := (now() at time zone 'Asia/Tashkent')::date; y text; o text; t text; k record; v_cost numeric; v_in numeric; late record;
+begin
+  y := d::text;
   select count(*) filter (where b) cnt, sum(total) filter (where b) sold, sum(greatest(total-paid,0)) filter (where b) debt,
          sum(paid) filter (where not b) coll, sum(paid) filter (where pt='naqd') naqd, sum(paid) filter (where pt='karta') karta,
-         sum(paid) filter (where pt='otkazma') otk into k
+         sum(paid) filter (where pt='otkazma') otk, sum(paid) jami into k
     from (select coalesce(total,0)::numeric total, coalesce(paid,0)::numeric paid, coalesce(jsonb_array_length(nullif(lines,'null'::jsonb)),0)>0 b,
             case when pay in ('karta','otkazma') then pay else 'naqd' end pt from sales where date::text=y) q;
   select coalesce(sum(coalesce((l->>'cost')::numeric, (l->>'eq')::numeric*(case when coalesce(s.pack,'')<>'' and l->>'eu'=s.pack then coalesce(nullif(s.size,0),1) else 1 end)*s.av)),0)
     into v_cost from sales x cross join lateral jsonb_array_elements(coalesce(nullif(x.lines,'null'::jsonb),'[]'::jsonb)) l
     left join ombor_stat s on s.id=l->>'item' where x.date::text=y;
-  o := o||chr(10)||'💰 KECHAGI KASSA:'||chr(10)||'Sotuv: '||ombor_s(k.sold)||' · '||k.cnt||' ta chek'||chr(10)
-    ||'Sof foyda: '||ombor_s(coalesce(k.sold,0)-v_cost)||chr(10)
-    ||'Naqd: '||ombor_s(k.naqd)||' · Karta: '||ombor_s(k.karta)||' · O''tkazma: '||ombor_s(k.otk)||chr(10);
+  o := '💰 BUGUNGI KASSA'||chr(10)||'Sana: '||to_char(d,'DD.MM.YYYY')||chr(10)||chr(10)
+    ||'Sotuv: '||ombor_s(k.sold)||' · '||k.cnt||' ta chek'||chr(10)
+    ||'Sof foyda: '||ombor_s(coalesce(k.sold,0)-v_cost)||chr(10)||chr(10)
+    ||'💵 Naqd: '||ombor_s(k.naqd)||chr(10)||'💳 Karta: '||ombor_s(k.karta)||chr(10)||'🏦 O''tkazma: '||ombor_s(k.otk)||chr(10)
+    ||'Jami pul tushdi: '||ombor_s(k.jami)||chr(10);
   if k.debt>0.5 then o := o||'Qarzga berildi: '||ombor_s(k.debt)||chr(10); end if;
   if k.coll>0.5 then o := o||'Qarzdan undirildi: '||ombor_s(k.coll)||chr(10); end if;
-  o := o||chr(10)||'📋 QOLDIQLAR:'||chr(10);
-  for r in select cat, sum(val) v, string_agg('• '||name||': '||ombor_f(lft)||' '||unit||ombor_p(pack,size,lft)||' — '||ombor_s(val), chr(10) order by lower(name)) tx
-           from ombor_stat group by cat order by cat='Boshqa', cat loop
-    o := o||chr(10)||'▫️ '||r.cat||' — '||ombor_s(r.v)||chr(10)||r.tx||chr(10);
-  end loop;
-  return o||chr(10)||'💰 Ombordagi tovar qiymati: '||ombor_s((select sum(val) from ombor_stat));
+  select string_agg('• '||s.name||': '||ombor_f(a.q)||' '||s.unit||ombor_p(s.pack,s.size,a.q), chr(10) order by a.v desc nulls last) into t
+    from (select item, sum(qty) q, sum(qty*coalesce(price,0)) v from moves where date::text=y and type<>'in' group by item) a join ombor_stat s on s.id=a.item;
+  if t is not null then o := o||chr(10)||'📤 OMBORDAN CHIQDI:'||chr(10)||t||chr(10); end if;
+  select sum(qty*coalesce(price,0)) into v_in from moves where date::text=y and type='in';
+  if v_in>0 then o := o||chr(10)||'📥 Kirim qilindi: '||ombor_s(v_in)||chr(10); end if;
+  -- kecha 21:00 dagi hisobotdan keyin qilingan sotuvlar yo'qolib ketmasin
+  select count(*) c, sum(total) s into late from sales where date::text=(d-1)::text
+    and ts::timestamptz > ((d-1)+time '21:00') at time zone 'Asia/Tashkent' and coalesce(total,0)>0;
+  if late.c>0 then o := o||chr(10)||'ℹ️ Kecha 21:00 dan keyin yana '||late.c||' ta chek: '||ombor_s(late.s)||chr(10); end if;
+  return o;
 end $$;
 
--- Kuniga bir marta yuboradi; uzun hisobotni qatorlar bo'yicha bo'ladi (Telegram chegarasi 4096 belgi)
-create or replace function public.ombor_tg_daily() returns text
+-- Har turdagi hisobot kuniga bir marta ketadi; uzuni qatorlar bo'yicha bo'linadi (Telegram chegarasi 4096 belgi)
+create or replace function public.ombor_tg_once(kind text) returns text
 language plpgsql security definer set search_path = public as $$
-declare d text := (now() at time zone 'Asia/Tashkent')::date::text; ln text; buf text := ''; parts int := 0;
+declare d text := (now() at time zone 'Asia/Tashkent')::date::text; kk text := 'sent_'||kind; ln text; buf text := '';
 begin
   perform pg_advisory_xact_lock(770700);
-  if exists (select 1 from bot_state where key='daily_sent' and value=to_jsonb(d)) then return 'bugun yuborilgan'; end if;
-  foreach ln in array string_to_array(ombor_tg_report(), chr(10)) loop
-    if length(buf)+length(ln)>3700 then perform ombor_tg_send(buf); parts := parts+1; buf := ''; end if;
+  if exists (select 1 from bot_state where key=kk and value=to_jsonb(d)) then return 'bugun yuborilgan'; end if;
+  foreach ln in array string_to_array(case kind when 'morning' then ombor_tg_morning() when 'evening' then ombor_tg_evening() end, chr(10)) loop
+    if length(buf)+length(ln)>3700 then perform ombor_tg_send(buf); buf := ''; end if;
     buf := buf||ln||chr(10);
   end loop;
+  if trim(buf)='' then return 'bo''sh'; end if;
   perform ombor_tg_send(buf);
-  insert into bot_state(key,value) values ('daily_sent',to_jsonb(d)) on conflict (key) do update set value=excluded.value;
-  return 'yuborildi, qism: '||(parts+1);
+  insert into bot_state(key,value) values (kk,to_jsonb(d)) on conflict (key) do update set value=excluded.value;
+  return 'yuborildi';
 end $$;
-revoke all on function public.ombor_tg_report() from public, anon, authenticated;
-revoke all on function public.ombor_tg_daily() from public, anon, authenticated;
+revoke all on function public.ombor_tg_morning() from public, anon, authenticated;
+revoke all on function public.ombor_tg_evening() from public, anon, authenticated;
+revoke all on function public.ombor_tg_once(text) from public, anon, authenticated;
 
--- 02:00 UTC = 07:00 Toshkent. 07:10 dagisi zaxira: 07:00 da yuborilgan bo'lsa, hech narsa qilmaydi.
-select cron.schedule('ombor-kunlik-hisobot', '0,10 2 * * *', 'select public.ombor_tg_daily()');
+-- eski yagona hisobot o'rniga ikkitasi
+select cron.unschedule(jobid) from cron.job where jobname='ombor-kunlik-hisobot';
+drop function if exists public.ombor_tg_daily();
+drop function if exists public.ombor_tg_report();
+
+-- pg_cron UTC bo'yicha: 02:00 = 07:00, 16:00 = 21:00 Toshkent. 10 daqiqadan keyingisi zaxira.
+select cron.schedule('ombor-ertalab', '0,10 2 * * *', $c$select public.ombor_tg_once('morning')$c$);
+select cron.schedule('ombor-kechqurun', '0,10 16 * * *', $c$select public.ombor_tg_once('evening')$c$);

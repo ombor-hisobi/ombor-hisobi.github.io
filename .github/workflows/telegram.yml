@@ -1,9 +1,7 @@
 name: Telegram hisobot
 
 on:
-  schedule:
-    - cron: "47 1 * * *"           # ~06:47 Toshkent — kunlik hisobot
-    - cron: "23 4,7,10,13 * * *"   # 09:23, 12:23, 15:23, 18:23 Toshkent — kam qolganlar
+  # Jadval Supabase'da (kunlik_hisobot.sql); bu yerda faqat qo'lda ishga tushirish
   workflow_dispatch:
     inputs:
       mode:
