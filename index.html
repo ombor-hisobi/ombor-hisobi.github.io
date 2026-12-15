@@ -321,7 +321,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
 #login button.p{min-height:50px;font-size:17px}
 @media(max-width:600px){header{padding-bottom:56px}section{padding:16px;border-radius:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}tbody tr:hover td{background:none}tr.low td:first-child{box-shadow:none}.stack td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.mob,#nav{display:none}
+.mob,#nav,#sideNav{display:none}
 @media(max-width:800px){
   .mob{display:block}
   main>.off{display:none!important}
@@ -355,6 +355,30 @@ body.out header,body.out main,body.out #alert{display:none!important}
   dialog.pos{padding-top:max(12px,env(safe-area-inset-top))}
   #sGo{bottom:env(safe-area-inset-bottom)}
 }
+main>.off{display:none!important}
+@media screen and (min-width:801px){
+  body:not(.out){padding-left:164px}
+  header{position:fixed;inset:0 auto 0 0;width:164px;z-index:10;padding:0;overflow-y:auto;scrollbar-width:none}
+  header .wrap{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:3px;padding:12px 8px;min-height:100%;box-sizing:border-box}
+  header .brand{gap:8px;margin:0 2px 8px}
+  header .logo{width:34px;height:34px;border-radius:9px}
+  header h1{font-size:15px;line-height:1.15}
+  header .sub{font-size:11px;margin:1px 0 0}
+  header .acts{display:contents}
+  header button{min-height:34px;padding:0 10px;font-size:13.5px;text-align:start;border-radius:9px;flex:none}
+  header #bSale{min-height:44px;font-size:16px;margin-bottom:2px}
+  header #bIn{background:#ffffff14;color:#fff;border-color:#ffffff33}
+  header #bIn:hover{background:#ffffff26}
+  #sideNav{display:grid;gap:1px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff26}
+  #sideNav button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:#d5e4d8;font-weight:600;padding:0 8px;white-space:nowrap}
+  #sideNav button:hover{background:#ffffff1a}
+  #sideNav button[aria-current]{background:#ffffff26;color:#fff;font-weight:800}
+  #sideNav svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #sLow{margin-inline-start:auto;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c8372d;color:#fff;font:800 11px/18px system-ui;text-align:center}
+  header .who{order:8;margin-top:auto;padding:8px 8px 2px;font-size:12px}
+  header #bOut2{order:9}
+  main.wrap{margin-top:0;padding-top:20px}
+}
 @media print{#nav{display:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body class="out">
@@ -378,6 +402,16 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <span class="who" id="who"></span>
     <button id="bOut2">Chiqish</button>
   </div>
+  <nav id="sideNav" aria-label="Bo'limlar">
+    <button data-view="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Asosiy</button>
+    <button data-view="goods"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Tovar</button>
+    <button data-view="sales"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Sotuv va qarzlar</button>
+    <button data-view="order"><svg viewBox="0 0 24 24"><path d="M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h4"/></svg>Buyurtma<i id="sLow" hidden></i></button>
+    <button data-view="slow"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/></svg>Sotilmayotgan</button>
+    <button data-view="stock"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>Umumiy ombor</button>
+    <button data-view="history"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Tarix</button>
+    <button data-view="report"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5L18 7l-7 8 7 5z"/></svg>Hisobot</button>
+  </nav>
 </div></header>
 <main class="wrap">
   <button class="mob mback" id="mBack" hidden>‹ Yana</button>
@@ -791,7 +825,7 @@ function render(){
   $('kCnt').textContent=S.length;
   $('kVal').textContent=som(S.reduce((a,s)=>a+s.val,0));
   $('kIn').textContent=som(S.reduce((a,s)=>a+s.inSum,0));
-  $('kLow').textContent=lows.length;{const n=lows.length;$('nLow').textContent=n;$('nLow').hidden=!+n}
+  $('kLow').textContent=lows.length;{const n=lows.length;$('nLow').textContent=n;$('nLow').hidden=!+n;$('sLow').textContent=n;$('sLow').hidden=!+n}
   $('kLowBox').classList.toggle('bad',lows.length>0);
   renderKassa(S);renderUmumiy(S);renderOrder(S);renderSlow(S);
   $('alert').hidden=!lows.length;
@@ -1100,17 +1134,18 @@ function setView(v,push){
   const ch=v!==view;view=v;const sub=VIEWS.indexOf(v)>2;
   for(const el of document.querySelectorAll('main>[data-v]'))el.classList.toggle('off',el.dataset.v!==v);
   $('mBack').hidden=!sub;
-  for(const b of $('nav').querySelectorAll('[data-view]')){if(b.dataset.view===(sub?'more':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  for(const b of document.querySelectorAll('#nav [data-view],#sideNav [data-view]')){if(b.dataset.view===(sub&&b.closest('#nav')?'more':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   if(push&&ch)try{history.pushState({v},'')}catch(e){}
-  if(ch&&matchMedia('(max-width:800px)').matches)scrollTo(0,0);
+  if(ch)scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('#nav button,#more button,button[data-go]');if(!b)return;
+  const b=e.target.closest('#nav button,#more button,#sideNav button,button[data-go]');if(!b)return;
   if(b.dataset.go)$(b.dataset.go).click();else if(b.dataset.view)setView(b.dataset.view,true)});
 $('mBack').addEventListener('click',()=>setView('more',true));
 addEventListener('popstate',e=>setView(e.state&&e.state.v||'home'));
 const typing=()=>{const a=document.activeElement;document.body.classList.toggle('typing',!!a&&a.matches('main input:not([type=date])'))};
 document.addEventListener('focusin',typing);document.addEventListener('focusout',()=>setTimeout(typing,0));
+matchMedia('(min-width:801px)').addEventListener('change',e=>{if(e.matches&&view==='more')setView('home')});
 setView('home');
 $('bIn').addEventListener('click',()=>openMove('in'));
 $('bOut').addEventListener('click',()=>openMove('out'));
