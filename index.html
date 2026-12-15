@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Doʻkon hisobi</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -321,6 +321,41 @@ body.out header,body.out main,body.out #alert{display:none!important}
 #login button.p{min-height:50px;font-size:17px}
 @media(max-width:600px){header{padding-bottom:56px}section{padding:16px;border-radius:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}tbody tr:hover td{background:none}tr.low td:first-child{box-shadow:none}.stack td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mob,#nav{display:none}
+@media(max-width:800px){
+  .mob{display:block}
+  main>.off{display:none!important}
+  header{padding-bottom:52px;padding-top:env(safe-area-inset-top)}
+  header .wrap{padding-block:12px;flex-wrap:nowrap}
+  header .logo{width:42px;height:42px}
+  header h1{font-size:22px}
+  header .sub{font-size:12.5px;margin:2px 0 0}
+  header .acts>:not(#bInstall){display:none}
+  main.wrap{display:flex;flex-direction:column;padding-inline:14px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  main>*{min-width:0}
+  main>#alert{order:-3}main>#kassa{order:-2}main>.kpis{order:-1}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .k{padding:14px}.k strong{font-size:20px}.k.big{grid-column:1/-1}.k.big strong{font-size:26px}
+  .mback{align-self:flex-start;margin-bottom:10px;order:-4}
+  .mlist{display:grid;gap:8px}
+  .mlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:start;background:var(--soft)}
+  .mlist .mexit{color:var(--red);margin-top:8px}
+  #nav{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgb(0 0 0/.12)}
+  #nav button{position:relative;border:0;background:none;padding:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:12px;line-height:1.2;color:var(--mut)}
+  #nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #nav button[aria-current]{color:var(--ink);font-weight:800}
+  #nav button[aria-current] svg{stroke-width:2.5}
+  #nav .nsale{color:var(--ink);font-weight:800}
+  #nav .nsale b{position:absolute;top:-28px;width:62px;height:62px;border-radius:50%;background:var(--w);color:#1d1606;border:5px solid var(--card);display:grid;place-items:center}
+  #nav .nsale svg{width:29px;height:29px}
+  #nLow{position:absolute;top:0;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#c8372d;color:#fff;font:800 11px/18px system-ui;text-align:center}
+  body.out #nav,body.typing #nav{display:none}
+  .pa button{padding:0 2px;min-width:0}
+  #toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+  dialog.pos{padding-top:max(12px,env(safe-area-inset-top))}
+  #sGo{bottom:env(safe-area-inset-bottom)}
+}
+@media print{#nav{display:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body class="out">
 <section id="login"><form id="fLogin">
@@ -345,14 +380,15 @@ body.out header,body.out main,body.out #alert{display:none!important}
   </div>
 </div></header>
 <main class="wrap">
-  <div id="alert" hidden><div id="alertTxt"></div></div>
-  <div class="kpis">
+  <button class="mob mback" id="mBack" hidden>‹ Yana</button>
+  <div id="alert" data-v="home" hidden><div id="alertTxt"></div></div>
+  <div class="kpis" data-v="home">
     <div class="k big"><span>Ombordagi tovar qiymati</span><strong id="kVal">0 so'm</strong></div>
     <div class="k"><span>Mahsulot turlari</span><strong id="kCnt">0</strong></div>
     <div class="k"><span>Jami kirim summasi</span><strong id="kIn">0 so'm</strong></div>
     <div class="k" id="kLowBox"><span>Kam qolgan mahsulotlar</span><strong id="kLow">0</strong></div>
   </div>
-  <section id="kassa">
+  <section id="kassa" data-v="home">
     <div class="sh"><h2>💰 Kassa hisoboti</h2>
       <div class="seg" role="group" aria-label="Davr" id="kPer">
         <button data-k="day" aria-pressed="true">Bugun</button><button data-k="yday" aria-pressed="false">Kecha</button><button data-k="week" aria-pressed="false">7 kun</button><button data-k="month" aria-pressed="false">Shu oy</button><button data-k="date" aria-pressed="false">Sana…</button>
@@ -360,26 +396,26 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <div class="kgrid" id="kBox"></div>
     <div id="kTop"></div>
   </section>
-  <section id="umumiy">
+  <section id="umumiy" data-v="stock">
     <div class="sh"><h2>📊 Umumiy ombor</h2>
       <div class="acts"><button id="uList" aria-pressed="false">📋 To'liq ro'yxat</button><button class="p" id="uXls">📥 Excel'ga yuklash</button></div></div>
     <div class="scroll"><table class="stack" id="uCat"><thead><tr><th>Kategoriya</th><th class="n">Turlari</th><th>Jami miqdor</th><th class="n">Kelish narxida</th><th class="n">Sotish narxida</th><th class="n">Kutilayotgan foyda</th></tr></thead><tbody id="ucb"></tbody><tfoot id="ucf"></tfoot></table></div>
     <div class="scroll" id="uFull" hidden><table class="stack"><thead><tr><th>№</th><th>Mahsulot</th><th>Kategoriya</th><th class="n">Qoldiq</th><th class="n">Kelish narxi</th><th class="n">Sotish narxi</th><th class="n">Qiymati</th></tr></thead><tbody id="ufb"></tbody></table></div>
   </section>
-  <section id="buyurtma">
+  <section id="buyurtma" data-v="order">
     <div class="sh"><h2>📋 Kam qolganlar — buyurtma ro'yxati</h2>
       <div class="acts"><a class="btn p" id="oTg" href="https://t.me/share/url" target="_blank" rel="noopener">📤 Telegramga yuborish</a><button id="oCp">Nusxa olish</button><button id="oPr">🖨 Chop etish</button></div></div>
     <p class="hint" style="margin:0 0 8px">Qoldig'i chegaraga yetgan mahsulotlar. «Olish kerak» — qancha olib kelish taklifi, raqamni o'zgartirsangiz bo'ladi.</p>
     <div class="scroll"><table class="stack" id="oTab"><thead><tr><th>№</th><th>Mahsulot</th><th class="n">Qoldi</th><th class="n">Chegara</th><th class="n">Olish kerak</th><th class="n">Kelish narxi</th><th class="n">Taxminiy summa</th></tr></thead><tbody id="oB"></tbody><tfoot id="oF"></tfoot></table></div>
   </section>
-  <section id="qotgan">
+  <section id="qotgan" data-v="slow">
     <div class="sh"><h2>🐢 Sotilmayotgan tovarlar</h2>
       <div class="seg" role="group" aria-label="Davr" id="zPer"><button data-d="30" aria-pressed="true">30 kundan beri</button><button data-d="60" aria-pressed="false">60 kun</button><button data-d="90" aria-pressed="false">90 kun</button></div></div>
     <p class="hint" id="zSum" style="margin:0 0 8px"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>№</th><th>Mahsulot</th><th class="n">Qoldiq</th><th>Oxirgi sotilgan</th><th class="n">Necha kun</th><th class="n">Qotgan pul</th></tr></thead><tbody id="zB"></tbody></table></div>
   </section>
-  <section>
-    <h2>Qoldiqlar</h2>
+  <section data-v="goods">
+    <div class="sh"><h2>Qoldiqlar</h2><button class="p s mob" data-go="bNew">+ Yangi mahsulot</button></div>
     <div class="bar">
       <input id="q" type="search" placeholder="Mahsulot nomi bo'yicha qidirish" aria-label="Qidirish">
       <select id="cF" aria-label="Kategoriya bo'yicha"></select>
@@ -391,7 +427,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <div class="pgrid" id="tb"></div>
     <div class="empty" id="emp" hidden>Hali mahsulot yo'q. «Yangi mahsulot» tugmasini bosing.</div>
   </section>
-  <section id="sotuvlar">
+  <section id="sotuvlar" data-v="sales">
     <h2>Sotuvlar va qarzlar</h2>
     <div class="bar"><input id="sq" type="search" placeholder="Xaridor yoki chek raqami bo'yicha qidirish" aria-label="Sotuvlarni qidirish"></div>
     <div id="debts"></div>
@@ -401,7 +437,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
     </div>
     <div class="empty" id="semp" hidden>Sotuvlar hali yo'q. «🧾 Sotuv» tugmasini bosing.</div>
   </section>
-  <section>
+  <section data-v="history">
     <h2>Kirim va chiqim tarixi</h2>
     <div class="bar"><select id="hf" aria-label="Mahsulot bo'yicha"><option value="">Barcha mahsulotlar</option></select></div>
     <div class="scroll">
@@ -411,7 +447,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <div class="empty" id="hemp" hidden>Harakatlar hali yo'q.</div>
     <p class="note" id="hmore"></p>
   </section>
-  <section id="hisobot">
+  <section id="hisobot" data-v="report">
     <h2>Telegram uchun hisobot</h2>
     <div class="bar">
       <div class="seg" role="group" aria-label="Davr" id="per">
@@ -422,7 +458,28 @@ body.out header,body.out main,body.out #alert{display:none!important}
     <div class="acts"><a class="btn" id="tg" href="https://t.me/share/url" target="_blank" rel="noopener">Telegramga yuborish</a><button id="cp">Nusxa olish</button></div>
     <p class="note">Tugma Telegramni ochadi: hisobot yuboriladigan chat yoki guruhni tanlaysiz.</p>
   </section>
+  <section data-v="more" class="mob" id="more">
+    <h2>Yana</h2>
+    <div class="mlist">
+      <button data-go="bOut">➖ <span>Chiqim qilish</span></button>
+      <button data-go="bNew">➕ <span>Yangi mahsulot</span></button>
+      <button data-view="sales">🧾 <span>Sotuvlar va qarzlar</span></button>
+      <button data-view="order">📋 <span>Kam qolganlar — buyurtma</span></button>
+      <button data-view="slow">🐢 <span>Sotilmayotgan tovarlar</span></button>
+      <button data-view="stock">📊 <span>Umumiy ombor va Excel</span></button>
+      <button data-view="history">🕘 <span>Kirim-chiqim tarixi</span></button>
+      <button data-view="report">📨 <span>Telegram uchun hisobot</span></button>
+      <button data-go="bOut2" class="mexit">🚪 <span>Hisobdan chiqish</span></button>
+    </div>
+  </section>
 </main>
+<nav id="nav" aria-label="Asosiy menyu">
+  <button data-view="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Asosiy</button>
+  <button data-view="goods"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Tovar<i id="nLow" hidden></i></button>
+  <button data-go="bSale" class="nsale"><b><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2 11h10l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg></b>Sotuv</button>
+  <button data-go="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16"/></svg>Kirim</button>
+  <button data-view="more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Yana</button>
+</nav>
 
 <dialog id="dItem"><form id="fItem">
   <h3 id="dItemT">Yangi mahsulot</h3>
@@ -734,7 +791,7 @@ function render(){
   $('kCnt').textContent=S.length;
   $('kVal').textContent=som(S.reduce((a,s)=>a+s.val,0));
   $('kIn').textContent=som(S.reduce((a,s)=>a+s.inSum,0));
-  $('kLow').textContent=lows.length;
+  $('kLow').textContent=lows.length;{const n=lows.length;$('nLow').textContent=n;$('nLow').hidden=!+n}
   $('kLowBox').classList.toggle('bad',lows.length>0);
   renderKassa(S);renderUmumiy(S);renderOrder(S);renderSlow(S);
   $('alert').hidden=!lows.length;
@@ -1035,6 +1092,26 @@ function stockHint(){
 $('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rep').textContent);toast('Hisobot nusxalandi — Telegramga joylang')}catch(e){const r=document.createRange();r.selectNodeContents($('rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Matn belgilandi — Ctrl+C bosing')}});
 $('bNew').addEventListener('click',()=>openItem());
+// ---------- telefon: pastki menyu va bo'limlar ----------
+let view='home';
+const VIEWS=['home','goods','more','sales','order','slow','stock','history','report'];
+function setView(v,push){
+  if(!VIEWS.includes(v))v='home';
+  const ch=v!==view;view=v;const sub=VIEWS.indexOf(v)>2;
+  for(const el of document.querySelectorAll('main>[data-v]'))el.classList.toggle('off',el.dataset.v!==v);
+  $('mBack').hidden=!sub;
+  for(const b of $('nav').querySelectorAll('[data-view]')){if(b.dataset.view===(sub?'more':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  if(push&&ch)try{history.pushState({v},'')}catch(e){}
+  if(ch&&matchMedia('(max-width:800px)').matches)scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#nav button,#more button,button[data-go]');if(!b)return;
+  if(b.dataset.go)$(b.dataset.go).click();else if(b.dataset.view)setView(b.dataset.view,true)});
+$('mBack').addEventListener('click',()=>setView('more',true));
+addEventListener('popstate',e=>setView(e.state&&e.state.v||'home'));
+const typing=()=>{const a=document.activeElement;document.body.classList.toggle('typing',!!a&&a.matches('main input:not([type=date])'))};
+document.addEventListener('focusin',typing);document.addEventListener('focusout',()=>setTimeout(typing,0));
+setView('home');
 $('bIn').addEventListener('click',()=>openMove('in'));
 $('bOut').addEventListener('click',()=>openMove('out'));
 $('q').addEventListener('input',render);
