@@ -2,8 +2,8 @@ name: Telegram hisobot
 
 on:
   schedule:
-    - cron: "0 2 * * *"            # 07:00 Toshkent — kunlik hisobot
-    - cron: "0 4,7,10,13 * * *"    # 09, 12, 15, 18 Toshkent — kam qolganlar
+    - cron: "47 1 * * *"           # ~06:47 Toshkent — kunlik hisobot
+    - cron: "23 4,7,10,13 * * *"   # 09:23, 12:23, 15:23, 18:23 Toshkent — kam qolganlar
   workflow_dispatch:
     inputs:
       mode:
@@ -30,7 +30,7 @@ jobs:
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             MODE="$MODE_IN"
-          elif [ "$SCHED" = "0 2 * * *" ]; then
+          elif [ "$SCHED" = "47 1 * * *" ]; then
             MODE=daily
           else
             MODE=alert
