@@ -37,26 +37,32 @@ end $$;
 -- 21:00: bugungi kassa
 create or replace function public.ombor_tg_evening() returns text
 language plpgsql security definer set search_path = public as $$
-declare d date := (now() at time zone 'Asia/Tashkent')::date; y text; o text; t text; k record; v_cost numeric; v_in numeric; late record;
+declare d date := (now() at time zone 'Asia/Tashkent')::date; y text; o text; t text; k record; v_cost numeric; v_exp numeric; v_sup numeric; v_in numeric; late record;
 begin
   y := d::text;
-  select count(*) filter (where b) cnt, sum(total) filter (where b) sold, sum(greatest(total-paid,0)) filter (where b) debt,
-         sum(paid) filter (where not b) coll, sum(paid) filter (where pt='naqd') naqd, sum(paid) filter (where pt='karta') karta,
-         sum(paid) filter (where pt='otkazma') otk, sum(paid) jami into k
+  select count(*) filter (where b and not ret) cnt, -sum(total) filter (where ret) ret, sum(total) filter (where b) sold, sum(greatest(total-paid,0)) filter (where b) debt,
+         sum(paid) filter (where not b) coll, sum(case when pays is not null then coalesce((pays->>'naqd')::numeric,0) when pt='naqd' then paid else 0 end) naqd,
+         sum(case when pays is not null then coalesce((pays->>'karta')::numeric,0) when pt='karta' then paid else 0 end) karta,
+         sum(case when pays is not null then coalesce((pays->>'otkazma')::numeric,0) when pt='otkazma' then paid else 0 end) otk, sum(paid) jami into k
     from (select coalesce(total,0)::numeric total, coalesce(paid,0)::numeric paid, coalesce(jsonb_array_length(nullif(lines,'null'::jsonb)),0)>0 b,
-            case when pay in ('karta','otkazma') then pay else 'naqd' end pt from sales where date::text=y) q;
+            case when pay in ('karta','otkazma') then pay else 'naqd' end pt, pays, coalesce(kind,'sale')='return' ret from sales where date::text=y) q;
+  select sum(amount) into v_exp from expenses where date::text=y;
+  select sum(amount) into v_sup from supplier_ops where date::text=y and type='pay';
   select coalesce(sum(coalesce((l->>'cost')::numeric, (l->>'eq')::numeric*(case when coalesce(s.pack,'')<>'' and l->>'eu'=s.pack then coalesce(nullif(s.size,0),1) else 1 end)*s.av)),0)
     into v_cost from sales x cross join lateral jsonb_array_elements(coalesce(nullif(x.lines,'null'::jsonb),'[]'::jsonb)) l
     left join ombor_stat s on s.id=l->>'item' where x.date::text=y;
   o := '💰 BUGUNGI KASSA'||chr(10)||'Sana: '||to_char(d,'DD.MM.YYYY')||chr(10)||chr(10)
     ||'Sotuv: '||ombor_s(k.sold)||' · '||k.cnt||' ta chek'||chr(10)
-    ||'Sof foyda: '||ombor_s(coalesce(k.sold,0)-v_cost)||chr(10)||chr(10)
+    ||case when k.ret>0.5 then 'Shundan qaytarildi: '||ombor_s(k.ret)||chr(10) else '' end
+    ||'Savdo foydasi: '||ombor_s(coalesce(k.sold,0)-v_cost)||chr(10)
+    ||case when v_exp>0 then 'Xarajatlar: '||ombor_s(v_exp)||chr(10)||'Haqiqiy foyda: '||ombor_s(coalesce(k.sold,0)-v_cost-v_exp)||chr(10) else '' end||chr(10)
     ||'💵 Naqd: '||ombor_s(k.naqd)||chr(10)||'💳 Karta: '||ombor_s(k.karta)||chr(10)||'🏦 O''tkazma: '||ombor_s(k.otk)||chr(10)
     ||'Jami pul tushdi: '||ombor_s(k.jami)||chr(10);
+  if v_sup>0 then o := o||'Yetkazib beruvchilarga to''landi: '||ombor_s(v_sup)||chr(10); end if;
   if k.debt>0.5 then o := o||'Qarzga berildi: '||ombor_s(k.debt)||chr(10); end if;
   if k.coll>0.5 then o := o||'Qarzdan undirildi: '||ombor_s(k.coll)||chr(10); end if;
   select string_agg('• '||s.name||': '||ombor_f(a.q)||' '||s.unit||ombor_p(s.pack,s.size,a.q), chr(10) order by a.v desc nulls last) into t
-    from (select item, sum(qty) q, sum(qty*coalesce(price,0)) v from moves where date::text=y and type<>'in' group by item) a join ombor_stat s on s.id=a.item;
+    from (select item, sum(qty) q, sum(qty*coalesce(price,0)) v from moves where date::text=y and type<>'in' group by item having sum(qty)>0) a join ombor_stat s on s.id=a.item;
   if t is not null then o := o||chr(10)||'📤 OMBORDAN CHIQDI:'||chr(10)||t||chr(10); end if;
   select sum(qty*coalesce(price,0)) into v_in from moves where date::text=y and type='in';
   if v_in>0 then o := o||chr(10)||'📥 Kirim qilindi: '||ombor_s(v_in)||chr(10); end if;
