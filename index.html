@@ -191,38 +191,39 @@ table.lines .x{min-height:34px;min-width:34px;padding:0;color:var(--red)}
 .debt .d b{color:var(--red)}
 .chekwrap{display:grid;gap:12px;padding:14px}
 #printArea{display:none}
-.tk{width:var(--pw,48mm);margin:0 auto;padding:2mm 0 12mm;font:600 13.5px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tk{width:calc(var(--u,1px)*var(--tw,181));margin:0 auto;padding:calc(var(--u,1px)*8) 0 calc(var(--u,1px)*30);font:600 calc(var(--u,1px)*13.5)/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tk *{color:#000!important}
 .tk .c{text-align:center}
-.tk .lg{display:block;width:17mm;height:17mm;margin:0 auto 4px;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.4)}
-.tk .shop{font-size:16px;font-weight:900;line-height:1.15;text-transform:uppercase;letter-spacing:.3px}
-.tk .sub{font-size:10px;font-weight:700;letter-spacing:.2px;margin-top:2px}
-.tk .sm{font-size:12px;font-weight:600}
+.tk .lg{display:block;width:calc(var(--u,1px)*64);height:calc(var(--u,1px)*64);margin:0 auto calc(var(--u,1px)*4);border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.4)}
+.tk .shop{font-size:calc(var(--u,1px)*16);font-weight:900;line-height:1.15;text-transform:uppercase;letter-spacing:calc(var(--u,1px)*.3)}
+.tk .sub{font-size:calc(var(--u,1px)*10);font-weight:700;letter-spacing:calc(var(--u,1px)*.2);margin-top:calc(var(--u,1px)*2)}
+.tk .sm{font-size:calc(var(--u,1px)*12);font-weight:600}
 .tk .inv,.tk .inv *{background:#000;color:#fff!important}
-.tk .band{margin:7px 0 5px;padding:3px 0;text-align:center;font-size:13px;font-weight:900;letter-spacing:3px}
-.tk .dash{border:0;border-top:1.5px dashed #000;margin:6px 0}
-.tk .dbl{border:0;border-top:4px double #000;margin:7px 0}
-.tk .stars{text-align:center;font-size:11px;letter-spacing:3px;margin:4px 0;font-weight:900}
+.tk .band{margin:calc(var(--u,1px)*7) 0 calc(var(--u,1px)*5);padding:calc(var(--u,1px)*3) 0;text-align:center;font-size:calc(var(--u,1px)*13);font-weight:900;letter-spacing:calc(var(--u,1px)*3)}
+.tk .dash{border:0;border-top:calc(var(--u,1px)*1.5) dashed #000;margin:calc(var(--u,1px)*6) 0}
+.tk .dbl{border:0;border-top:calc(var(--u,1px)*4) double #000;margin:calc(var(--u,1px)*7) 0}
+.tk .stars{text-align:center;font-size:calc(var(--u,1px)*11);letter-spacing:calc(var(--u,1px)*3);margin:calc(var(--u,1px)*4) 0;font-weight:900}
 .tk table{width:100%;border-collapse:collapse;table-layout:auto}
-.tk td{padding:0;vertical-align:baseline}
-.tk td.v{text-align:right;white-space:nowrap;padding-left:6px;font-weight:900}
-.tk .kv{font-size:12.5px;margin:1px 0}
-.tk .it{padding:4px 0;border-bottom:1px dotted #000}
+.tk td{padding:0;border:0;vertical-align:baseline}
+.tk td.v{text-align:right;white-space:nowrap;padding-left:calc(var(--u,1px)*6);font-weight:900}
+.tk .kv{font-size:calc(var(--u,1px)*12.5);margin:calc(var(--u,1px)*1) 0}
+.tk .it{padding:calc(var(--u,1px)*4) 0;border-bottom:calc(var(--u,1px)*1) dotted #000}
 .tk .it:last-of-type{border-bottom:0}
-.tk .it .n{font-weight:800;font-size:14px;word-break:break-word}
-.tk .it .n i{font-style:normal;font-weight:900;margin-inline-end:3px}
-.tk .it .q{font-size:13px}
-.tk .row{margin:3px 0;font-size:13.5px}
-.tk .totb{margin:6px 0;padding:4px 5px 5px}
-.tk .totb .l{font-size:11px;font-weight:800;letter-spacing:2px}
-.tk .totb .tv{font-size:21px;font-weight:900;line-height:1.15;text-align:right;white-space:nowrap}
-.tk .debt{border:2px solid #000;border-radius:4px;padding:3px 6px;margin:6px 0}
-.tk .debt .row{margin:2px 0}
-.tk .big{font-size:15px;font-weight:900}
-.tk .bar{display:flex;justify-content:center;align-items:stretch;height:11mm;gap:0;margin:8px auto 2px;width:88%}
+.tk .it .n{font-weight:800;font-size:calc(var(--u,1px)*14);word-break:break-word}
+.tk .it .n i{font-style:normal;font-weight:900;margin-inline-end:calc(var(--u,1px)*3)}
+.tk .it .q{font-size:calc(var(--u,1px)*13)}
+.tk .row{margin:calc(var(--u,1px)*3) 0;font-size:calc(var(--u,1px)*13.5)}
+.tk .totb{margin:calc(var(--u,1px)*6) 0;padding:calc(var(--u,1px)*4) calc(var(--u,1px)*5) calc(var(--u,1px)*5)}
+.tk .totb .l{font-size:calc(var(--u,1px)*11);font-weight:800;letter-spacing:calc(var(--u,1px)*2)}
+.tk .totb .tv{font-size:calc(var(--u,1px)*21);font-weight:900;line-height:1.15;text-align:right;white-space:nowrap}
+.tk .debt{border:calc(var(--u,1px)*2) solid #000;border-radius:calc(var(--u,1px)*4);padding:calc(var(--u,1px)*3) calc(var(--u,1px)*6);margin:calc(var(--u,1px)*6) 0}
+.tk .debt .row{margin:calc(var(--u,1px)*2) 0}
+.tk .big{font-size:calc(var(--u,1px)*15);font-weight:900}
+.tk .bar{display:flex;justify-content:center;align-items:stretch;height:calc(var(--u,1px)*42);gap:0;margin:calc(var(--u,1px)*8) auto calc(var(--u,1px)*2);width:88%}
 .tk .bar i{display:block;background:#000}
-.tk .thx{margin-top:6px;font-size:15px;font-weight:900}
-.tk .mini{font-size:11px;font-weight:600;margin-top:2px}
+.tk .thx{margin-top:calc(var(--u,1px)*6);font-size:calc(var(--u,1px)*15);font-weight:900}
+.tk .mini{font-size:calc(var(--u,1px)*11);font-weight:600;margin-top:calc(var(--u,1px)*2)}
+.tk .it,.tk .totb,.tk .debt,.tk .bar,.tk .kv,.tk .row{break-inside:avoid}
 .tkprev{background:#fff;border-radius:8px;padding:10px 6px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:max-content;max-width:100%;margin:0 auto;overflow:auto}
 .paper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
 .paper button{min-height:38px;padding:0 12px}
@@ -536,6 +537,7 @@ body.out header,body.out main,body.out #alert{display:none!important}
 <dialog id="dChek" class="wide"><div class="chekwrap">
   <div id="chek"></div>
   <div class="paper noprint" id="cPaper" role="group" aria-label="Qog'oz"><span>Qog'oz:</span><button data-pw="58">58 mm</button><button data-pw="80">80 mm</button><button data-pw="a4">A4 / PDF</button></div>
+  <div class="paper noprint" id="cSize" role="group" aria-label="Chek kattaligi"><span>Chek kattaligi:</span><button data-sz="-5" aria-label="Kichikroq">−</button><b id="cSizeV"></b><button data-sz="5" aria-label="Kattaroq">+</button></div>
   <div class="acts noprint"><button class="p" id="cPrint">🖨 Chop etish</button><button id="cShop">Do'kon ma'lumotlari</button><button data-close>Yopish</button></div>
 </div></dialog>
 
@@ -1218,7 +1220,7 @@ function tkHtml(x){
   const kv=(a,b)=>`<table class="kv"><tr><td>${a}</td><td class="v">${b}</td></tr></table>`;
   // chek raqamidan bezak shtrix (skaner uchun emas)
   const code=String(x.no??0).padStart(6,'0')+day.replace(/\D/g,'');
-  let bars='';for(let i=0;i<code.length;i++){const n=+code[i]||0;bars+=`<i style="width:${1+(n%3)}px;margin-right:${1+((n+i)%2)}px"></i><i style="width:${1+((n+1)%2)}px;margin-right:${1+(n%3)}px"></i>`}
+  let bars='';for(let i=0;i<code.length;i++){const n=+code[i]||0;const bw=(w,m)=>`<i style="width:calc(var(--u,1px)*${w});margin-right:calc(var(--u,1px)*${m})"></i>`;bars+=bw(1+(n%3),1+((n+i)%2))+bw(1+((n+1)%2),1+(n%3))}
   return `<div class="tk">
 <img class="lg" src="logo-256.jpg" alt="">
 <div class="c shop">${esc(shop.name||SHOP_NAME)}</div>
@@ -1245,20 +1247,26 @@ ${x.note&&L.length?`<div class="sm" style="margin-top:4px">Izoh: ${esc(x.note)}<
 }
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let paper=LS.get('ckPaper')||'58';
-function paperUI(){for(const b of $('cPaper').querySelectorAll('[data-pw]'))b.setAttribute('aria-pressed',String(b.dataset.pw===paper))}
+let ckSize=Math.min(100,Math.max(60,+LS.get('ckSize')||95));
+function paperUI(){$('cSize').hidden=paper==='a4';$('cSizeV').textContent=ckSize+'%';for(const b of $('cPaper').querySelectorAll('[data-pw]'))b.setAttribute('aria-pressed',String(b.dataset.pw===paper))}
 $('cPaper').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;paper=b.dataset.pw;LS.set('ckPaper',paper);if(chekId)showChek(chekId)});
+$('cSize').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;ckSize=Math.min(100,Math.max(60,ckSize+(+b.dataset.sz)));LS.set('ckSize',String(ckSize));paperUI()});
 function pageCss(css){let st=document.getElementById('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}st.textContent=css}
 let chekId=null;
 function showChek(id){const x=sales.find(s=>s.id===id);if(!x)return;chekId=id;paperUI();
   if(paper==='a4')$('chek').innerHTML=chekHtml(x);
-  else $('chek').innerHTML=`<div class="tkprev" style="--pw:${paper==='80'?'72mm':'48mm'}">${tkHtml(x)}</div>`;
+  else $('chek').innerHTML=`<div class="tkprev" style="--tw:${paper==='80'?272:181}">${tkHtml(x)}</div>`;
   if(!$('dChek').open)$('dChek').showModal()}
 $('cPrint').addEventListener('click',()=>{const x=sales.find(s=>s.id===chekId);if(!x)return;const pa=$('printArea');
   if(paper==='a4'){pa.style.cssText='';pa.innerHTML=chekHtml(x);pageCss('@page{size:A4;margin:12mm}')}
-  else{const W=paper==='80'?80:58,C=paper==='80'?72:48;pa.innerHTML=tkHtml(x);pa.style.cssText=`--pw:${C}mm`;
-    pa.style.display='block';pa.style.position='absolute';pa.style.left='-9999px';pa.style.width=C+'mm';
-    const h=Math.ceil(pa.getBoundingClientRect().height*25.4/96)+4;pa.style.display='';pa.style.position='';pa.style.left='';pa.style.width='';
-    pageCss(`@page{size:${C}mm ${Math.max(h,60)}mm;margin:0}@media print{html,body{margin:0!important;padding:0!important;width:${C}mm!important;background:#fff!important}body>#printArea{width:${C}mm!important;margin:0!important;padding:0!important}#printArea .tk{width:100%!important;margin:0!important;padding:0 0 8mm!important}}`)}
+  else{
+    // chek sahifa eniga nisbatan (vw) kattalashadi: printer qaysi qog'ozni tanlasa ham to'liq chiqadi
+    const TW=paper==='80'?272:181,C=paper==='80'?72:48;pa.innerHTML=tkHtml(x);
+    pa.style.cssText=`--tw:${TW};display:block;position:absolute;left:-9999px;width:${C}mm`;
+    const h=Math.max(Math.ceil(pa.getBoundingClientRect().height*25.4/96)+4,60);pa.style.cssText=`--tw:${TW}`;
+    // Android'da qog'oz o'lchamini printerning o'zi beradi; bu yerda berilsa, uzun chek kichrayib ketadi
+    const size=/Android/i.test(navigator.userAgent)?'':`size:${C}mm ${h}mm;`;
+    pageCss(`@page{${size}margin:0}@media print{html,body{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:#fff!important}body>#printArea{width:100%!important;margin:0!important;padding:0!important}#printArea .tk{--u:calc(100vw*${ckSize/100}/${TW});margin:0 auto!important;padding-bottom:calc(var(--u)*20)!important}}`)}
   const im=pa.querySelector('img');const go=()=>window.print();if(im&&!im.complete){im.onload=im.onerror=go}else go()});
 $('cShop').addEventListener('click',()=>{$('shName').value=shop.name||SHOP_NAME;$('shAddr').value=shop.addr||'';$('shPhone').value=shop.phone||SHOP_PHONE;$('shErr').textContent='';$('dShop').showModal()});
 $('fShop').addEventListener('submit',async e=>{e.preventDefault();
