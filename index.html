@@ -321,6 +321,17 @@ body.out header,body.out main,body.out #alert{display:none!important}
 #login button.p{min-height:50px;font-size:17px}
 @media(max-width:600px){header{padding-bottom:56px}section{padding:16px;border-radius:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}tbody tr:hover td{background:none}tr.low td:first-child{box-shadow:none}.stack td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.kf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
+#kMode{justify-self:start;max-width:100%;overflow-x:auto}#kMode button{white-space:nowrap;padding:0 12px;font-size:14px}
+.km{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;display:grid;gap:8px}
+.km .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.km .t b{font-size:19px;font-weight:800;white-space:nowrap}
+.km .t small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.km .i{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px;align-items:end}
+.km .i label{font-size:13px;min-width:0}.km .i select,.km .i input{width:100%;box-sizing:border-box;min-height:42px}
+.km .w{color:var(--red);font-weight:700;font-size:13px}
+.ktot{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:4px 2px}
+.posh button{white-space:nowrap;flex:none}
+@media(max-width:600px){#fCalc{padding:14px}#kJobs{display:grid;grid-template-columns:1fr 1fr}#kJobs button{min-height:38px;padding:0 8px;font-size:13px;text-align:start;border-radius:11px;min-width:0;white-space:nowrap;overflow:hidden}.kf{grid-template-columns:1fr 1fr}.km .i{grid-template-columns:minmax(0,1fr) 100px}}
 .mob,#nav,#sideNav{display:none}
 @media(max-width:800px){
   .mob{display:block}
@@ -399,6 +410,7 @@ main>.off{display:none!important}
     <button class="p" id="bIn">+ Kirim</button>
     <button id="bOut">− Chiqim</button>
     <button id="bNew">Yangi mahsulot</button>
+    <button id="bCalc">🧮 Kalkulyator</button>
     <span class="who" id="who"></span>
     <button id="bOut2">Chiqish</button>
   </div>
@@ -495,6 +507,7 @@ main>.off{display:none!important}
   <section data-v="more" class="mob" id="more">
     <h2>Yana</h2>
     <div class="mlist">
+      <button data-go="bCalc">🧮 <span>Material kalkulyatori</span></button>
       <button data-go="bOut">➖ <span>Chiqim qilish</span></button>
       <button data-go="bNew">➕ <span>Yangi mahsulot</span></button>
       <button data-view="sales">🧾 <span>Sotuvlar va qarzlar</span></button>
@@ -582,7 +595,7 @@ main>.off{display:none!important}
 </form></dialog>
 
 <dialog id="dSale" class="pos"><form id="fSale">
-  <div class="posh"><h3>🛒 Sotuv — kassa</h3><button type="button" class="s" data-close>✕ Yopish</button></div>
+  <div class="posh"><h3>🛒 Sotuv</h3><button type="button" class="s" id="sCalc" style="margin-inline-start:auto;margin-inline-end:8px" aria-label="Material kalkulyatori">🧮 Hisob</button><button type="button" class="s" data-close>✕ Yopish</button></div>
   <div class="posg">
     <div class="posl">
       <input id="sFind" type="search" autocomplete="off" placeholder="🔍 Mahsulot qidirish: sement, sim, kran…" aria-label="Mahsulot qidirish">
@@ -625,6 +638,18 @@ main>.off{display:none!important}
   <div class="acts"><button class="p" type="submit" id="qOk">🛒 Savatchaga qo'shish</button><button type="button" data-close>Bekor qilish</button><button type="button" id="qDel" hidden style="margin-inline-start:auto;color:var(--red)">Olib tashlash</button></div>
 </form></dialog>
 
+<dialog id="dCalc" class="wide"><form id="fCalc">
+  <div class="posh"><h3>🧮 Kalkulyator</h3><button type="button" class="s" data-close>✕ Yopish</button></div>
+  <div><span class="lbl">Qanday ish qilinadi?</span><div class="chips" id="kJobs"></div></div>
+  <p class="hint" id="kNote"></p>
+  <div id="kMode" class="seg" role="group" aria-label="O'lcham turi"></div>
+  <div id="kF" class="kf"></div>
+  <p class="calc" id="kArea"></p>
+  <div id="kRes"></div>
+  <p class="err" id="kErr" role="alert"></p>
+  <div class="acts"><button class="p" type="submit">🛒 Savatchaga qo'shish</button><a class="btn" id="kTg" href="https://t.me/share/url" target="_blank" rel="noopener">📤 Mijozga yuborish</a></div>
+  <p class="hint">Hisob taxminiy: devor notekis bo'lsa, ko'proq ketadi. «1 tasida» — bitta qop yoki dona qancha ekani, qop ustidagi raqamni yozing. Dastur uni eslab qoladi.</p>
+</form></dialog>
 <dialog id="dChek" class="wide"><div class="chekwrap">
   <div id="chek"></div>
   <div class="paper noprint" id="cPaper" role="group" aria-label="Qog'oz"><span>Qog'oz:</span><button data-pw="58">58 mm</button><button data-pw="80">80 mm</button><button data-pw="a4">A4 / PDF</button></div>
@@ -662,7 +687,7 @@ const som=n=>fmt(Math.round(+n||0))+" so'm";
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
-let sales=[],shop={},saleLines=[],paidTouched=false,payKey=null,items=[],moves=[],filter='all',db=null,assets=null,loaded={i:false,m:false},prevLow=null,mType='in',editId=null,confirmFn=null,photoFile=null,photoGone=false,period='day';
+let calcCfg={},sales=[],shop={},saleLines=[],paidTouched=false,payKey=null,items=[],moves=[],filter='all',db=null,assets=null,loaded={i:false,m:false},prevLow=null,mType='in',editId=null,confirmFn=null,photoFile=null,photoGone=false,period='day';
 const CATS=["Sement va quruq aralashmalar","Qum, shag'al, sheben","G'isht va bloklar","Armatura va metall","Yog'och va fanera","Tom yopish materiallari","Gipsokarton va profillar","Bo'yoq va gruntovka","Issiqlik va suv izolyatsiyasi","Kafel, plitka, pol qoplamalari","Elektr materiallari","Santexnika: quvurlar","Santexnika: fitinglar va kranlar","Santexnika jihozlari","Mahkamlagichlar (shurup, mix, dyubel)","Germetik, ko'pik, yelim","Asbob-uskunalar","Boshqa"];
 const UNITS=["dona","m","kg","m²","m³","litr","qop","list","rulon","pachka","quti","tonna","komplekt","juft","tyubik","chelak"];
 const PACKS=["paddon","qop","quti","pachka","bog'lam","rulon","chelak","kanistra","list","tonna","dona","komplekt","mashina"];
@@ -780,7 +805,7 @@ async function refresh(){
   busy=(async()=>{
     try{
       const [i,m,sl,st]=await Promise.all([fetchAll('items'),fetchAll('moves'),fetchAll('sales').catch(()=>[]),db.from('settings').select('*').then(r=>r.data||[],()=>[])]);
-      items=i;moves=m.map(x=>({...x,by:shortName(x.by_user)}));sales=sl;shop=(st.find(x=>x.key==='shop')||{}).value||{};loaded={i:true,m:true};
+      items=i;moves=m.map(x=>({...x,by:shortName(x.by_user)}));sales=sl;shop=(st.find(x=>x.key==='shop')||{}).value||{};calcCfg=(st.find(x=>x.key==='calc')||{}).value||calcCfg;loaded={i:true,m:true};
       $('status').textContent='Yangilandi: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
       render();return true;
     }catch(e){$('status').textContent='Bazadan o\'qishda xato: '+(e.message||e);return false}
@@ -1126,6 +1151,145 @@ function stockHint(){
 $('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;$('per').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rep').textContent);toast('Hisobot nusxalandi — Telegramga joylang')}catch(e){const r=document.createRange();r.selectNodeContents($('rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Matn belgilandi — Ctrl+C bosing')}});
 $('bNew').addEventListener('click',()=>openItem());
+// ---------- material kalkulyatori ----------
+// Sarflar o'rtacha qurilish me'yorlari. u — o'lchov, pk — 1 qop/donadagi miqdor (0 = noma'lum, sotuvchi yozadi)
+const MATS={
+  gips:{n:'Gips suvoq',u:'kg',pk:30,kw:[/^knauf$/i,/r[ou][dt]b/i,/eliron/i]},
+  shpak:{n:'Shpaklyovka',u:'kg',pk:25,kw:[/sam+[ei]x sh/i,/sh[ie]pak/i,/polimin/i]},
+  fasad:{n:'Fasad shpaklyovkasi',u:'kg',pk:25,kw:[/fasad/i]},
+  fugen:{n:'Fugen (choklarga)',u:'kg',pk:25,kw:[/fugen/i]},
+  kley:{n:'Kafel kleyi',u:'kg',pk:25,kw:[/sam+ix k/i,/kil[ie]y|kley/i]},
+  fuga:{n:'Kafel orasiga fuga',u:'kg',pk:2,kw:[/^fuga\b|zatirka/i]},
+  kafel:{n:'Kafel',u:'m²',pk:0,kw:[/kafel|plitka/i]},
+  grunt:{n:'Gruntovka',u:'litr',pk:5,kw:[/g[ui]*r[ui]n?t/i]},
+  boyoq:{n:"Bo'yoq",u:'kg',pk:0,kw:[/hayot.*25 ?kg/i,/hayot(?!.*gur)/i,/bo.?yoq|emulsiya/i]},
+  mayak:{n:'Mayak',u:'metr',pk:3,kw:[/mayak/i]},
+  gkp:{n:'Gipsokarton (patalok)',u:'m²',pk:3,kw:[/g[ie]ps.*patol/i]},
+  gkd:{n:'Gipsokarton (devor)',u:'m²',pk:3,kw:[/g[ie]ps.*dev/i]},
+  gkh:{n:'Gipsokarton (hammom)',u:'m²',pk:3,kw:[/g[ie]ps.*ham/i]},
+  profil:{n:'Profil (katta, CD)',u:'metr',pk:3,kw:[/profil/i]},
+  napr:{n:'Chetki profil (UD)',u:'metr',pk:3,kw:[/\bud\b/i]},
+  samorez:{n:'Samorez (gipsokartonga)',u:'dona',pk:0,kw:[/samorez/i]},
+  nalivnoy:{n:'Nalivnoy pol',u:'kg',pk:25,kw:[/nal[iy][bv]/i]},
+  setka:{n:'Setka',u:'m²',pk:0,kw:[/setka/i]},
+  sement:{n:'Sement',u:'kg',pk:50,kw:[/sement|cement/i]},
+  qum:{n:'Qum',u:'m³',pk:0,bulk:1},
+  shagal:{n:"Shag'al",u:'m³',pk:0,bulk:1},
+  gisht:{n:"Pishiq g'isht",u:'dona',pk:1,kw:[/g.?.?isht/i]}
+};
+const F={
+  l:['Uzunligi, metr',''],w:['Eni, metr',''],h:['Balandligi, metr',3],m2:['Maydoni, m²',''],k:['Nechta shunday xona',1],
+  win:['Derazalar soni',0],dor:['Eshiklar soni',0],mm:['Qalinligi, mm',10],sm:['Qalinligi, sm',10],lay:['Necha qavat',2],
+  fw:['Poydevor eni, sm',40],fd:['Chuqurligi, sm',60]
+};
+const R1=x=>Math.round(x*100)/100;
+const JOBS=[
+  {id:'gips',n:'🧱 Gips suvoq',m:['room','wall','m2'],x:{mm:15},note:"Ichki devorni Knauf yoki Rodban bilan tekislash. G'isht devorga odatda 10–15 mm, paxsa va loy devorga 20–30 mm ketadi.",
+    c:(a,v)=>[['gips',a*v.mm*.85],['grunt',a*.15],['mayak',a/1.2]]},
+  {id:'shpak',n:'🪣 Shpaklyovka',m:['room','wall','m2'],x:{lay:2},note:"Bo'yoq yoki oboydan oldin devorni silliqlash. Bir qavati taxminan 1 mm.",
+    c:(a,v)=>[['shpak',a*v.lay],['grunt',a*.15]]},
+  {id:'boyoq',n:"🎨 Bo'yash",m:['room','wall','m2'],x:{lay:2},note:"Suv emulsiyasi bilan bo'yash. Devor gruntovka qilinsa, bo'yoq kam ketadi.",
+    c:(a,v)=>[['boyoq',a*v.lay*.15],['grunt',a*.12]]},
+  {id:'gkp',n:'⬜ Gipso patalok',m:['floor','m2'],x:{},note:"1 ta list 1,2 × 2,5 m (3 m²) deb olindi. Kesishga 10% qo'shildi.",
+    c:(a,v)=>[['gkp',a*1.1],['fugen',a*.4],['profil',a*3.2],['napr',v.per||4*Math.sqrt(a)],['samorez',a*23]]},
+  {id:'gkd',n:'📐 Gipso devor',m:['wall','room','m2'],x:{},note:"Mavjud devorga bir tomonlama qoplash. Hammom uchun ro'yxatdan «hammom» gipsokartonini tanlang.",
+    c:(a,v)=>[['gkd',a*1.1],['fugen',a*.4],['profil',a*2],['napr',a*.8],['samorez',a*23]]},
+  {id:'kafel',n:'🔲 Kafel',m:['floor','wall','m2'],x:{},note:"Hammom, oshxona, ayvon uchun. Kafelga 10% kesish va sinish qo'shildi.",
+    c:(a,v)=>[['kafel',a*1.1],['kley',a*5],['fuga',a*.4],['grunt',a*.15]]},
+  {id:'nal',n:'💧 Nalivnoy pol',m:['floor','m2'],x:{mm:5},note:'Beton pol ustini tekislash. Odatda 3–10 mm.',
+    c:(a,v)=>[['nalivnoy',a*v.mm*1.6],['grunt',a*.2]]},
+  {id:'loy',n:"🏚 Loy devorga suvoq",m:['wall','room','m2'],x:{mm:30},note:"Paxsa, guvala yoki xom g'isht devorga sement yopishmaydi, shuning uchun avval setka qoqiladi. Sement 1 ga qum 4.",
+    c:(a,v)=>mix(a*v.mm/1000*1.1,350,1.1,0).concat([['setka',a*1.1]])},
+  {id:'ssuv',n:"🏠 Sement suvoq",m:['wall','room','m2'],x:{mm:20},note:"Tashqi devor, hammom, molxona uchun. Sement 1 ga qum 4.",
+    c:(a,v)=>mix(a*v.mm/1000*1.1,350,1.1,0)},
+  {id:'gisht',n:"🧱 G'isht devor",m:['wall','m2'],x:{},sel:['th','Devor qalinligi',[['.5',"Yarim g'isht (12 sm)"],['1',"1 g'isht (25 sm)"],['1.5',"1,5 g'isht (38 sm)"]],'1'],note:"Oddiy pishiq g'isht (25 × 12 × 6,5 sm). Sinishga 5% qo'shildi.",
+    c:(a,v)=>{const t={'.5':[51,.023],'1':[102,.055],'1.5':[153,.089]}[v.th];return [['gisht',a*t[0]*1.05]].concat(mix(a*t[1],280,1.1,0))}},
+  {id:'poy',n:'⛏ Poydevor',m:['found'],x:{fw:40,fd:60},note:"Uy, molxona yoki devor tagiga lenta poydevor (beton M200). Ichki devor tagi ham bo'lsa, uzunligiga qo'shing.",
+    c:(a,v)=>mix(v.vol*1.03,290,.5,.8)},
+  {id:'hovli',n:"🌾 Hovli, pol betoni",m:['floor','m2'],x:{sm:10},note:"Piyoda yuradigan joyga 7–10 sm, mashina kiradigan joyga 12–15 sm.",
+    c:(a,v)=>mix(a*v.sm/100*1.03,290,.5,.8).concat([['setka',a*1.1]])}
+];
+const MODE={room:['Butun xona',['l','w','h','win','dor','k']],wall:['Devor',['l','h','win','dor']],floor:['Pol, patalok',['l','w','k']],m2:['Maydon m²',['m2']],found:['',['l','w']]};
+// qorishma: hajm m³, sement kg/m³, qum va shag'al m³/m³
+function mix(v,sem,qum,shag){const r=[['sement',v*sem],['qum',v*qum]];if(shag)r.push(['shagal',v*shag]);return r}
+let kj=JOBS[0],kMd='room',kV={},kRows=[];
+function kOpen(){
+  if(!items.length)return whenItems(kOpen);
+  if($('dCalc').open)return;
+  kV={};$('kErr').textContent='';kDraw();$('dCalc').showModal()}
+function kDraw(){
+  if(!kj.m.includes(kMd))kMd=kj.m[0];
+  $('kJobs').innerHTML=JOBS.map(j=>`<button type="button" data-j="${j.id}" aria-pressed="${j===kj}">${esc(j.n)}</button>`).join('');
+  $('kNote').textContent=kj.note;
+  $('kMode').hidden=kj.m.length<2;
+  $('kMode').innerHTML=kj.m.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===kMd}">${MODE[m][0]}</button>`).join('');
+  const fs=MODE[kMd][1].concat(Object.keys(kj.x));
+  $('kF').innerHTML=fs.map(k=>`<label>${esc(F[k][0])}<input data-f="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(kV[k]??kj.x[k]??F[k][1])}"></label>`).join('')+
+    (kj.sel?`<label>${esc(kj.sel[1])}<select data-f="${kj.sel[0]}">${kj.sel[2].map(o=>`<option value="${o[0]}"${(kV[kj.sel[0]]||kj.sel[3])===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`:'');
+  kCalc()}
+function kPack(mat,it){
+  const M=MATS[mat],sv=calcCfg[mat]&&calcCfg[mat].p&&calcCfg[mat].p[it?it.id:''];
+  if(+sv>0)return +sv;
+  if(it){
+    if(mat==='setka'){const g=it.name.match(/(\d+(?:[.,]\d+)?)\s*m2|(\d+(?:[.,]\d+)?)\s*m²/i);if(g)return +(g[1]||g[2]).replace(',','.')}
+    if(it.unit===M.u)return 1;
+    const g=it.name.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|l\b|let|lit)/i)||(mat==='grunt'?it.name.match(/(\d+(?:[.,]\d+)?)\s*$/):null)||(mat==='boyoq'?it.name.match(/(?:eko\s*(\d+)\b|\b(\d+)\s*eko)/i):null);
+    if(g&&(M.u==='kg'||M.u==='litr'))return +(g[1]||g[2]).replace(',','.');
+  }
+  return M.pk}
+function kItem(mat){
+  const c=calcCfg[mat];if(c&&'id' in c&&(c.id===''||items.some(i=>i.id===c.id)))return items.find(i=>i.id===c.id)||null;
+  for(const r of MATS[mat].kw||[]){const f=stats().filter(s=>r.test(s.it.name)).sort((a,b)=>(b.left>0)-(a.left>0));if(f.length)return f[0].it}
+  return null}
+function kCalc(){
+  const v={};$('kF').querySelectorAll('[data-f]').forEach(i=>{kV[i.dataset.f]=i.value;v[i.dataset.f]=i.tagName==='SELECT'?i.value:Math.max(0,+i.value||0)});
+  let a=0,t='';const k=v.k===undefined?1:v.k,op=(v.win||0)*1.8+(v.dor||0)*1.8;
+  if(kMd==='room'){a=(2*(v.l+v.w)*v.h*(v.l&&v.w?1:0)-op)*k}
+  else if(kMd==='wall')a=v.l*v.h-op;
+  else if(kMd==='floor'){a=v.l*v.w*k;v.per=2*(v.l+v.w)*k}
+  else if(kMd==='m2')a=v.m2;
+  else if(kMd==='found'){v.vol=v.l&&v.w?2*(v.l+v.w)*v.fw/100*v.fd/100:0;a=v.vol;t="Poydevor uzunligi "+fmt(2*(v.l+v.w))+" metr, beton "+fmt(v.vol)+" m³"}
+  a=Math.max(0,a);
+  if(!t)t='Maydoni: '+fmt(a)+' m²'+(op?' (deraza va eshiklar ayirildi)':'');
+  $('kArea').textContent=a>0?t:"O'lchamlarni yozing, kerakli material shu yerda chiqadi.";
+  $('kArea').dataset.t=t;
+  kRows=a>0?kj.c(a,v).filter(r=>r[1]>0).map(([m,q])=>{const it=MATS[m].bulk?null:kItem(m);const p=MATS[m].bulk?0:kPack(m,it);return {m,q,it,p,n:p>0?Math.max(1,Math.ceil(q/p-1e-6)):0}}):[];
+  $('kErr').textContent='';kShow()}
+const qty1=(M,q)=>fmt(M.u==='m³'?R1(q):(q<10?Math.round(q*10)/10:Math.ceil(q-1e-6)))+' '+M.u;
+function kShow(){
+  const st=stats(),sem=kRows.find(r=>r.m==='sement');let sum=0;
+  $('kRes').innerHTML=kRows.map((r,i)=>{const M=MATS[r.m];
+    if(M.bulk){const per=sem?r.q/(sem.q/50)*1000/12:0;
+      return `<div class="km"><div class="t"><span class="name">${esc(M.n)}<small>1 qop sementga (50 kg) ≈ ${fmt(Math.round(per*2)/2)} chelak, 12 litrli</small></span><b>${esc(qty1(M,r.q))}</b></div></div>`}
+    const s=r.it&&st.find(x=>x.it.id===r.it.id),left=s?s.left:0,c=r.it&&r.n?r.n*(+r.it.sell||0):0;sum+=c;
+    const u=r.it?r.it.unit:(/kg/.test(M.u)?'qop':'dona');
+    return `<div class="km"><div class="t"><span class="name">${esc(M.n)}<small>${esc(qty1(M,r.q))} kerak${c?' · '+esc(som(c)):''}</small></span><b>${r.n?esc(fmt(r.n)+' '+u):esc(qty1(M,r.q))}</b></div>
+<div class="i"><label>Ombordagi mahsulot<select data-ki="${i}"><option value="">— bizda yo'q —</option>${items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}"${r.it&&x.id===r.it.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+<label>1 tasida, ${esc(M.u)}<input data-kp="${i}" type="number" inputmode="decimal" min="0" step="any" value="${r.p||''}" placeholder="yozing"></label></div>
+${!r.p&&r.it?`<small class="w">1 tasida necha ${esc(M.u)} borligini yozing</small>`:(r.it&&left<r.n?`<small class="w">Omborda ${esc(fmt(left))} ${esc(r.it.unit)} bor</small>`:(r.it&&!(+r.it.sell>0)?'<small class="w">Sotish narxi yozilmagan</small>':''))}</div>`}).join('')+
+    (sum?`<div class="ktot"><span>Jami</span><span>${esc(som(sum))}</span></div>`:'');
+  const txt=[kj.n.replace(/^\S+\s/,'')+' uchun material',$('kArea').dataset.t,''].concat(kRows.map(r=>{const M=MATS[r.m];return '• '+(r.it?r.it.name:M.n)+': '+(r.n&&!M.bulk?fmt(r.n)+' '+(r.it?r.it.unit:(M.u==='kg'?'qop':'dona'))+(r.p!==1?' ('+qty1(M,r.q)+')':''):qty1(M,r.q))+(r.it&&r.n&&+r.it.sell?' — '+som(r.n*r.it.sell):'')}),sum?['','Jami: '+som(sum)]:[],['','Hisob taxminiy.']).join('\n');
+  $('kTg').href='https://t.me/share/url?url='+encodeURIComponent(shop.name||SHOP_NAME)+'&text='+encodeURIComponent(txt)}
+async function kSave(m,f){const c={...(calcCfg[m]||{})};f(c);calcCfg={...calcCfg,[m]:c};kCalc();
+  const {error}=await db.from('settings').upsert({key:'calc',value:calcCfg});if(error)toast("Eslab qolinmadi: "+error.message,true)}
+$('bCalc').addEventListener('click',kOpen);$('sCalc').addEventListener('click',kOpen);
+$('kJobs').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const keep={};for(const k of ['l','w','h','m2','k','win','dor'])if(k in kV)keep[k]=kV[k];kV=keep;kj=JOBS.find(j=>j.id===b.dataset.j);if(kMd!=='m2')kMd=kj.m[0];kDraw()});
+$('kMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){kMd=b.dataset.m;kDraw()}});
+$('kF').addEventListener('input',kCalc);
+$('kRes').addEventListener('change',e=>{const t=e.target,r=kRows[t.dataset.ki??t.dataset.kp];if(!r)return;
+  if(t.dataset.ki!==undefined)kSave(r.m,c=>{c.id=t.value});
+  else kSave(r.m,c=>{c.p={...(c.p||{}),[r.it?r.it.id:'']:Math.max(0,+t.value||0)}})});
+$('fCalc').addEventListener('submit',e=>{e.preventDefault();
+  if(document.activeElement&&document.activeElement.dataset.kp!==undefined)document.activeElement.blur();
+  if(!kRows.length){$('kErr').textContent="Avval o'lchamlarni yozing";return}
+  const ok=kRows.filter(r=>r.it&&r.n&&+r.it.sell>0&&leftOf(r.it.id)>0);
+  if(!ok.length){$('kErr').textContent="Bu ro'yxatdan omborda sotiladigan mahsulot topilmadi";return}
+  if(!$('dSale').open)openSale();
+  for(const r of ok){const j=saleLines.findIndex(l=>l.item===r.it.id&&l.eu===r.it.unit);
+    if(j>=0)saleLines[j].eq=(+saleLines[j].eq||0)+r.n;else saleLines.push({item:r.it.id,eq:r.n,eu:r.it.unit,ep:+r.it.sell})}
+  $('dCalc').close();drawLines();saleList();
+  const no=kRows.filter(r=>!MATS[r.m].bulk&&!ok.includes(r)).length;
+  toast('🛒 '+ok.length+' xil mahsulot savatchada'+(no?'. '+no+" tasi qo'shilmadi (omborda yo'q yoki narxi yozilmagan)":''))});
 // ---------- telefon: pastki menyu va bo'limlar ----------
 let view='home';
 const VIEWS=['home','goods','more','sales','order','slow','stock','history','report'];
